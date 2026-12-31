@@ -38,17 +38,10 @@ jobs:
 
       - name: Apply black launcher icon
         run: |
-          python3 - <<'EOF'
-          from PIL import Image
-          import glob
-
-          src = Image.open("icon.png").convert("RGBA")
-          for path in glob.glob("android/app/src/main/res/mipmap-*/ic_launcher*.png"):
-              size = Image.open(path).size
-              src.resize(size, Image.Resampling.LANCZOS).save(path)
-          EOF
-
-      - name: Sync and build debug APK
+          mkdir -p assets
+        cp icon.png assets/icon.png
+        npx @capacitor/assets generate --android --iconBackgroundColor '#000000' --iconBackgroundColorDark '#000000' --splashBackgroundColor '#000000' --splashBackgroundColorDark '#000000'
+     - name: Sync and build debug APK
         run: |
           npx cap sync android
           cd android && ./gradlew assembleDebug
