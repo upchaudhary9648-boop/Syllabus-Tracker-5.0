@@ -39,7 +39,7 @@ jobs:
       - name: Apply black launcher icon
         run: |
           mkdir -p assets
-        cp icon.png assets/icon.png
+          cp icon.png assets/icon.png
         npx @capacitor/assets generate --android --iconBackgroundColor '#000000' --iconBackgroundColorDark '#000000' --splashBackgroundColor '#000000' --splashBackgroundColorDark '#000000'
      - name: Sync and build debug APK
         run: |
