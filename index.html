@@ -1,0 +1,2789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Syllabus Progress Tracker</title>
+  <meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23000000'/%3E%3Cpath d='M28 52l14 14 30-32' fill='none' stroke='%23ffffff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23000000'/%3E%3Cpath d='M28 52l14 14 30-32' fill='none' stroke='%23ffffff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --warn-bg: #fef9c3;
+      --warn-border: #fde047;
+      --warn-text: #854d0e;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      overflow-x: clip;
+    }
+
+    .app-shell {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 12px 48px;
+      overflow-x: clip;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Header */
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .quote-text {
+      font-size: 13px;
+      font-style: italic;
+      font-weight: 600;
+      color: #1e293b;
+      line-height: 1.35;
+      flex: 1;
+      min-width: 0;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      white-space: nowrap;
+    }
+    .pill.hidden { display: none !important; }
+    .pill.expired { background: var(--danger-bg); color: var(--danger); }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:active { background: #f8fafc; }
+
+    /* Edit Mode Banner */
+    .edit-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .edit-banner.hidden { display: none !important; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .mini-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .mini-btn.del {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+    .mini-btn:disabled { opacity: 0.4; cursor: default; }
+
+    /* Subject Filter Pills */
+    .tabs-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+    .tabs-scroll::-webkit-scrollbar { display: none; }
+    .tab-pill {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #334155;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .tab-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .ga-pill-badge {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .tab-pill.active .ga-pill-badge {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    /* Progress Bar */
+    .progress-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #fafbff;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .exam-title-label { color: var(--primary); }
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* Inputs & Filters */
+    .input, .select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--primary); }
+    .filter-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Subject Tables */
+    .subject-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .subject-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .ga-header-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: #475569;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 340px;
+    }
+    th {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+    th.col-sr { width: 34px; }
+    th.col-name { text-align: left; min-width: 150px; }
+    th.col-primary { color: var(--success); background: var(--success-bg); }
+    td {
+      padding: 8px 5px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+      vertical-align: middle;
+      text-align: center;
+    }
+    tr:last-child td { border-bottom: none; }
+    td.col-sr { color: var(--muted); font-size: 12px; font-weight: 600; }
+    td.col-name { text-align: left; font-weight: 500; color: #1e293b; line-height: 1.3; }
+    td.col-primary { background: var(--success-bg); }
+
+    .chk-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1.8px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      vertical-align: middle;
+    }
+    .chk-btn.checked {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .inline-edit-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      width: 100%;
+    }
+    .inline-edit-row .input {
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+
+    /* Dropdown Menu */
+    .menu-wrap { position: relative; }
+    .dropdown {
+      position: absolute;
+      top: 40px;
+      right: 0;
+      width: 250px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      padding: 6px;
+      z-index: 60;
+    }
+    .dropdown.hidden { display: none !important; }
+    .menu-demo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      margin-bottom: 4px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .menu-demo-row.hidden { display: none !important; }
+    .menu-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+    .menu-item:hover { background: #f8fafc; }
+    .menu-item.danger { color: var(--danger); }
+    .menu-divider { height: 1px; background: var(--border); margin: 4px 6px; }
+    .menu-undo-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+    .modal-backdrop.hidden { display: none !important; }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      background: #fff;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-size: 16px; font-weight: 800; margin: 0; }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .hub-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .hub-btn:hover { background: #f8fafc; }
+
+    .lang-tabs, .tier-tabs {
+      display: grid;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      gap: 4px;
+    }
+    .lang-tabs { grid-template-columns: repeat(3, 1fr); }
+    .tier-tabs { grid-template-columns: 1fr 1fr; }
+    .lang-tab, .tier-tab {
+      border: none;
+      background: transparent;
+      padding: 7px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .lang-tab.active, .tier-tab.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .list-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .list-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .list-card-title { font-size: 14px; font-weight: 700; }
+    .lang-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    .list-card-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .list-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .exam-right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: stretch;
+      flex-shrink: 0;
+      min-width: 72px;
+    }
+
+    .info-stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .info-stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .info-stat-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+    }
+    .info-stat-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    /* Mobile-safe Exam Pattern & Info flex list (never clips Qs column) */
+    .info-list {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .info-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .info-list-header .info-col-right {
+      flex-shrink: 0;
+      min-width: 56px;
+      text-align: right;
+    }
+    .info-item {
+      border-bottom: 1px solid #f1f5f9;
+      padding: 9px 10px;
+    }
+    .info-item:last-child { border-bottom: none; }
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+    .info-col-left {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .info-col-right {
+      flex-shrink: 0;
+      min-width: 56px;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.35;
+    }
+    .info-sub-list {
+      margin-top: 7px;
+      padding: 6px 8px;
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .info-sub-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #475569;
+      line-height: 1.3;
+    }
+    .info-sub-name {
+      flex: 1;
+      min-width: 0;
+      font-weight: 500;
+    }
+    .info-sub-val {
+      flex-shrink: 0;
+      text-align: right;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .info-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.4;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    /* Primary column selector button (no star icon) */
+    .primary-col-btn {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .primary-col-btn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+
+    .error-box {
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 200;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      white-space: nowrap;
+    }
+    .toast.hidden { display: none !important; }
+
+    .add-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 12px 0 6px;
+    }
+    .preview-img {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .confirm-msg {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    /* Trial Expired Lock Screen */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .lock-screen.hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="appRoot" class="app-shell">
+    <!-- Top Header Card -->
+    <div class="card">
+      <div class="header-row">
+        <div id="quoteDisplay" class="quote-text">Your Maximum someone's minimum</div>
+        <div class="header-actions">
+          <span id="examDatePill" class="pill hidden"></span>
+          <button id="editHubBtn" class="icon-btn" title="Edit Syllabus">✏️</button>
+          <div class="menu-wrap">
+            <button id="menuBtn" class="icon-btn" title="More Options">⋮</button>
+            <div id="dropdownMenu" class="dropdown hidden">
+              <div id="demoMenuRow" class="menu-demo-row">
+                <span id="demoTimerText">Demo: 12h 00m left</span>
+                <button id="openUnlockFromMenuBtn" class="btn btn-primary btn-sm">Unlock</button>
+              </div>
+              <button id="shareSheetBtn" class="menu-item">📄 Share Printed Tracker Sheet</button>
+              <button id="switchExamBtn" class="menu-item">🎓 Switch / Manage Exams</button>
+              <button id="examDateBtn" class="menu-item">📅 Exam Date</button>
+              <button id="quoteBtn" class="menu-item">✨ Motivational Quote</button>
+              <button id="resetDataBtn" class="menu-item danger">↺ Reset Default Data</button>
+              <div class="menu-divider"></div>
+              <div class="menu-undo-row">
+                <button id="undoBtn" class="btn btn-sm">↶ Undo</button>
+                <button id="redoBtn" class="btn btn-sm">↷ Redo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Mode Banner -->
+    <div id="editModeBanner" class="edit-banner hidden">
+      <span>✏️ Edit, Reorder &amp; Delete Mode Active</span>
+      <button id="doneEditModeBtn" class="btn btn-primary btn-sm">Done Editing</button>
+    </div>
+
+    <!-- Filter & Progress Card -->
+    <div class="card">
+      <div id="subjectTabs" class="tabs-scroll"></div>
+
+      <div class="progress-box">
+        <div class="progress-top">
+          <span id="activeExamTitle" class="exam-title-label">—</span>
+          <span id="progressSummary">0 / 0 Completed (0%)</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="filter-stack">
+        <input id="searchInput" class="input" type="text" placeholder="Search chapter..." />
+        <select id="statusFilter" class="select">
+          <option value="all">All Status</option>
+          <option value="done">Completed</option>
+          <option value="pending">Pending</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Dynamic Subject Tables -->
+    <div id="tablesContainer"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Edit Hub Modal -->
+  <div id="editHubModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Syllabus</h3>
+        <button class="icon-btn" data-close="editHubModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <button id="openColumnsBtn" class="hub-btn">📊 Manage Tracking Columns</button>
+        <button id="openAddSubjectBtn" class="hub-btn">➕ Add New Subject</button>
+        <button id="openAddChaptersBtn" class="hub-btn">📝 Add Chapter(s)</button>
+        <button id="enterEditModeBtn" class="hub-btn">✏️ Edit, Reorder &amp; Delete Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Switch / Manage Exams Modal -->
+  <div id="examModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Switch / Manage Exams</h3>
+        <button id="closeExamModalBtn" class="icon-btn" data-close="examModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          34 separate exams (17 EN + 17 हिन्दी) with unbundled subjects &amp; chapters.
+        </div>
+        <div class="lang-tabs">
+          <button class="lang-tab active" data-lang="all">All (सभी)</button>
+          <button class="lang-tab" data-lang="en">English</button>
+          <button class="lang-tab" data-lang="hi">हिन्दी</button>
+        </div>
+        <div id="examListContainer"></div>
+        <div class="section-label">Add New Exam</div>
+        <div class="add-row">
+          <input id="newExamNameInput" class="input" type="text" placeholder="e.g. IAT 2027" />
+          <select id="newExamLangSelect" class="select" style="width:110px;flex-shrink:0;">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+          <button id="addExamBtn" class="btn btn-primary btn-sm">+ Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exam Pattern & Info Modal -->
+  <div id="examInfoModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Exam Pattern &amp; Info</h3>
+        <button class="icon-btn" data-close="examInfoModal">✕</button>
+      </div>
+      <div class="modal-body" id="examInfoBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close="examInfoModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Columns Modal -->
+  <div id="columnsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Manage Tracking Columns</h3>
+        <button class="icon-btn" data-close="columnsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          Mark one column as Primary to count chapter completion and show its name in the progress bar.
+        </div>
+        <div id="columnsListContainer"></div>
+        <div class="section-label">Add New Column</div>
+        <div class="add-row">
+          <input id="newColNameInput" class="input" type="text" placeholder="e.g. Short Notes, Mock Test" />
+          <button id="addColBtn" class="btn btn-primary btn-sm">+ Add</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close="columnsModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Subject Modal -->
+  <div id="addSubjectModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Add New Subject</h3>
+        <button class="icon-btn" data-close="addSubjectModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Subject Name</label>
+        <input id="newSubjectNameInput" class="input" type="text" placeholder="e.g. Organic Chemistry" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="addSubjectModal">Cancel</button>
+        <button id="saveNewSubjectBtn" class="btn btn-primary">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Chapters Modal -->
+  <div id="addChaptersModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Add Chapter(s)</h3>
+        <button class="icon-btn" data-close="addChaptersModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Subject</label>
+        <select id="addChapterSubjectSelect" class="select" style="margin-bottom:10px;"></select>
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Chapter Name(s) — one per line</label>
+        <textarea id="addChaptersTextarea" class="input" rows="5" placeholder="Enter one chapter per line..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="addChaptersModal">Done</button>
+        <button id="saveChaptersBtn" class="btn btn-primary">Add Chapter(s)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Edit Chapter / Edit Subject Modal -->
+  <div id="editNameModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="editNameModalTitle" class="modal-title">Edit Chapter</h3>
+        <button class="icon-btn" data-close="editNameModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label id="editNameLabel" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Chapter Name</label>
+        <input id="editNameInput" class="input" type="text" placeholder="Enter name..." />
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="editNameModal">Cancel</button>
+        <button id="saveEditNameBtn" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exam Date Modal -->
+  <div id="examDateModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Exam Date</h3>
+        <button class="icon-btn" data-close="examDateModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Target Exam Date</label>
+        <input id="examDateInput" class="input" type="date" />
+      </div>
+      <div class="modal-footer">
+        <button id="clearExamDateBtn" class="btn btn-danger">Clear</button>
+        <button id="saveExamDateBtn" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quote Modal -->
+  <div id="quoteModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Motivational Quote</h3>
+        <button class="icon-btn" data-close="quoteModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="quoteInput" class="input" rows="3" placeholder="Enter your motivational quote..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="quoteModal">Cancel</button>
+        <button id="saveQuoteBtn" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printed Tracker Sheet Modal -->
+  <div id="sheetModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Printed Tracker Sheet</h3>
+        <button class="icon-btn" data-close="sheetModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="sheetPreviewImg" class="preview-img" alt="Tracker Sheet Preview" />
+      </div>
+      <div class="modal-footer">
+        <button id="downloadSheetBtn" class="btn btn-primary" style="width:100%;">Download PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:360px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Confirm Action</h3>
+        <button class="icon-btn" id="confirmCancelX">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="confirmMessage" class="confirm-msg">Are you sure?</div>
+      </div>
+      <div class="modal-footer">
+        <button id="confirmCancelBtn" class="btn">Cancel</button>
+        <button id="confirmOkBtn" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unlock Modal -->
+  <div id="unlockModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Unlock App Permanently</h3>
+        <button class="icon-btn" data-close="unlockModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Enter One-Time Password</label>
+        <input id="unlockPassInput" class="input" type="password" placeholder="Enter password" />
+        <div id="unlockError" style="color:var(--danger);font-size:12px;font-weight:600;margin-top:6px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="unlockModal">Cancel</button>
+        <button id="submitUnlockBtn" class="btn btn-primary">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trial Expired Lock Screen -->
+  <div id="lockScreen" class="lock-screen hidden">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Demo Expired — Unlock App</h3>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px;color:var(--muted);margin-top:0;">
+          Your 12-hour demo period has ended. Enter the one-time password to unlock the app permanently.
+        </p>
+        <input id="lockPassInput" class="input" type="password" placeholder="Enter password" />
+        <div id="lockError" style="color:var(--danger);font-size:12px;font-weight:600;margin-top:6px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="submitLockUnlockBtn" class="btn btn-primary" style="width:100%;">Unlock Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'syllabus_tracker_unbundled_v49';
+    const UNLOCK_PASS = 'U10101231l';
+    const DEMO_DURATION_MS = 12 * 60 * 60 * 1000;
+
+    const GA_EXAMS = [
+      'ssc_cgl', 'ssc_chsl', 'ssc_gd', 'ssc_mts',
+      'rrb_ntpc', 'rrb_group_d', 'upsssc_pet',
+      'up_police', 'uppsc_pcs', 'up_ro_aro'
+    ];
+    const GA_SUBJECT_NAMES = [
+      'Physics', 'Chemistry', 'Biology', 'History', 'Geography', 'Polity', 'Economy',
+      'Static GK & Current Affairs', 'UP GK', 'Environment',
+      'भौतिक विज्ञान', 'रसायन विज्ञान', 'जीव विज्ञान', 'इतिहास', 'भूगोल', 'राजव्यवस्था', 'अर्थव्यवस्था',
+      'स्टैटिक जीके एवं करंट अफेयर्स', 'यूपी जीके', 'पर्यावरण'
+    ];
+
+    const GA_SUB_DIVISIONS = [
+      ['History', '~3–4 Qs'],
+      ['Geography', '~2–3 Qs'],
+      ['Polity', '~2–3 Qs'],
+      ['Economy', '~1–2 Qs'],
+      ['Physics', '~1–2 Qs'],
+      ['Chemistry', '~1–2 Qs'],
+      ['Biology', '~2–3 Qs'],
+      ['Static GK & Current Affairs', '~6–8 Qs']
+    ];
+
+    const GEN_SCI_5 = [
+      ['Physics', '~1–2 Qs'],
+      ['Chemistry', '~1–2 Qs'],
+      ['Biology', '~2 Qs']
+    ];
+
+    const GEN_SCI_25 = [
+      ['Physics', '~7–8 Qs'],
+      ['Chemistry', '~7–8 Qs'],
+      ['Biology', '~9–10 Qs']
+    ];
+
+    const GA_UP_38 = [
+      ['History', '~4–5 Qs'],
+      ['Geography', '~3–4 Qs'],
+      ['Polity', '~4–5 Qs'],
+      ['Economy', '~2–3 Qs'],
+      ['Physics', '~2 Qs'],
+      ['Chemistry', '~2 Qs'],
+      ['Biology', '~2–3 Qs'],
+      ['Static GK & Current Affairs', '~14–16 Qs']
+    ];
+
+    const GA_NTPC_40 = [
+      ['History', '~4–5 Qs'],
+      ['Geography', '~4–5 Qs'],
+      ['Polity', '~3–4 Qs'],
+      ['Economy', '~2–3 Qs'],
+      ['Physics', '~3–4 Qs'],
+      ['Chemistry', '~3–4 Qs'],
+      ['Biology', '~4–5 Qs'],
+      ['Static GK & Current Affairs', '~11–13 Qs']
+    ];
+
+    const GA_NTPC_50 = [
+      ['History', '~5–6 Qs'],
+      ['Geography', '~5–6 Qs'],
+      ['Polity', '~4–5 Qs'],
+      ['Economy', '~3–4 Qs'],
+      ['Physics', '~4–5 Qs'],
+      ['Chemistry', '~4–5 Qs'],
+      ['Biology', '~5–6 Qs'],
+      ['Static GK & Current Affairs', '~13–15 Qs']
+    ];
+
+    const GA_GD_20 = [
+      ['History', '~2–3 Qs'],
+      ['Geography', '~2 Qs'],
+      ['Polity', '~2 Qs'],
+      ['Economy', '~1–2 Qs'],
+      ['Physics', '~1–2 Qs'],
+      ['Chemistry', '~1–2 Qs'],
+      ['Biology', '~2 Qs'],
+      ['Static GK & Current Affairs', '~6–8 Qs']
+    ];
+
+    const GA_PET_10 = [
+      ['Static GK & Current Affairs', '~10 Qs']
+    ];
+
+    const GA_PCS_150 = [
+      ['History', '~22–25 Qs'],
+      ['Geography', '~20–22 Qs'],
+      ['Polity', '~18–20 Qs'],
+      ['Economy', '~12–15 Qs'],
+      ['Physics', '~6–8 Qs'],
+      ['Chemistry', '~6–8 Qs'],
+      ['Biology', '~10–12 Qs'],
+      ['Static GK & Current Affairs', '~40–45 Qs']
+    ];
+
+    const GA_RO_140 = [
+      ['History', '~20–22 Qs'],
+      ['Geography', '~18–20 Qs'],
+      ['Polity', '~14–16 Qs'],
+      ['Economy', '~10–12 Qs'],
+      ['Physics', '~5–6 Qs'],
+      ['Chemistry', '~5–6 Qs'],
+      ['Biology', '~8–10 Qs'],
+      ['Static GK & Current Affairs', '~48–55 Qs']
+    ];
+
+    const GA_RO_120 = [
+      ['History', '~16–18 Qs'],
+      ['Geography', '~14–16 Qs'],
+      ['Polity', '~12–14 Qs'],
+      ['Economy', '~8–10 Qs'],
+      ['Physics', '~4–5 Qs'],
+      ['Chemistry', '~4–5 Qs'],
+      ['Biology', '~7–8 Qs'],
+      ['Static GK & Current Affairs', '~44–50 Qs']
+    ];
+
+    function getBaseExamId(examId) {
+      return String(examId || '').replace(/_(en|hi)$/, '');
+    }
+
+    function isGaSubject(examId, subName) {
+      return GA_EXAMS.includes(getBaseExamId(examId)) && GA_SUBJECT_NAMES.includes(subName);
+    }
+
+    const EXAM_INFO = {
+      upsssc_pet: {
+        duration: '120 mins',
+        questions: '100 Qs',
+        marks: '100 Marks',
+        negative: '+1 correct, -0.25 wrong answer.',
+        sections: [
+          ['Indian History', '5'],
+          ['Indian National Movement', '5'],
+          ['Geography', '5'],
+          ['Indian Economy', '5'],
+          ['Indian Constitution & Public Admin', '5'],
+          ['General Science', '5', GEN_SCI_5],
+          ['Elementary Arithmetic', '5'],
+          ['General Hindi', '5'],
+          ['General English', '5'],
+          ['Logic & Reasoning', '5'],
+          ['Current Affairs', '10'],
+          ['General Awareness', '10', GA_PET_10],
+          ['Hindi Unseen Passages', '10'],
+          ['Graph Interpretation', '10'],
+          ['Table Interpretation', '10']
+        ]
+      },
+      up_police: {
+        duration: '120 mins',
+        questions: '150 Qs',
+        marks: '300 Marks',
+        negative: '+2 correct, -0.50 wrong answer.',
+        sections: [
+          ['General Knowledge', '38', GA_UP_38],
+          ['General Hindi', '37'],
+          ['Numerical & Mental Ability', '38'],
+          ['Mental Aptitude / IQ / Reasoning', '37']
+        ]
+      },
+      ssc_gd: {
+        duration: '60 mins',
+        questions: '80 Qs',
+        marks: '160 Marks',
+        negative: '+2 correct, -0.25 wrong answer.',
+        sections: [
+          ['General Intelligence & Reasoning', '20'],
+          ['General Knowledge & Awareness', '20', GA_GD_20],
+          ['Elementary Mathematics', '20'],
+          ['English / Hindi', '20']
+        ]
+      },
+      rrb_ntpc: {
+        duration: '90 mins',
+        questions: '100 Qs (CBT-1)',
+        marks: '100 Marks',
+        negative: '+1 correct, -1/3 wrong answer.',
+        schedule: 'Separate days — CBT-1 to CBT-2 gap typically ~2–3 months.',
+        sections: [
+          ['General Awareness', '40', GA_NTPC_40],
+          ['Mathematics', '30'],
+          ['General Intelligence & Reasoning', '30']
+        ],
+        tier2: {
+          label: 'CBT-2',
+          duration: '90 mins',
+          questions: '120 Qs',
+          marks: '120 Marks',
+          negative: '+1 correct, -1/3 wrong answer.',
+          schedule: 'Separate days — CBT-1 to CBT-2 gap typically ~2–3 months.',
+          sections: [
+            ['General Awareness', '50', GA_NTPC_50],
+            ['Mathematics', '35'],
+            ['General Intelligence & Reasoning', '35']
+          ]
+        }
+      },
+      rrb_group_d: {
+        duration: '90 mins',
+        questions: '100 Qs',
+        marks: '100 Marks',
+        negative: '+1 correct, -1/3 wrong answer.',
+        sections: [
+          ['General Science', '25', GEN_SCI_25],
+          ['Mathematics', '25'],
+          ['General Intelligence & Reasoning', '30'],
+          ['General Awareness & Current Affairs', '20', GA_GD_20]
+        ]
+      },
+      neet_ug: {
+        duration: '180 mins',
+        questions: '180 Qs',
+        marks: '720 Marks',
+        negative: '+4 correct, -1 wrong answer.',
+        sections: [
+          ['Biology', '90', [['Botany', '45 Qs'], ['Zoology', '45 Qs']]],
+          ['Physics', '45'],
+          ['Chemistry', '45']
+        ]
+      },
+      jee_main: {
+        duration: '180 mins',
+        questions: '75 Qs',
+        marks: '300 Marks',
+        negative: '+4 correct, -1 wrong answer.',
+        sections: [
+          ['Physics', '25'],
+          ['Chemistry', '25'],
+          ['Mathematics', '25']
+        ]
+      },
+      ssc_cgl: {
+        duration: '60 mins',
+        questions: '100 Qs (Tier-1)',
+        marks: '200 Marks',
+        negative: '+2 correct, -0.50 wrong answer.',
+        schedule: 'Separate days — Tier-1 to Tier-2 gap typically ~2–3 months.',
+        sections: [
+          ['General Intelligence & Reasoning', '25'],
+          ['General Awareness', '25', GA_SUB_DIVISIONS],
+          ['Quantitative Aptitude', '25'],
+          ['English Comprehension', '25']
+        ],
+        tier2: {
+          label: 'Tier-2',
+          duration: '135 mins (Paper-I)',
+          questions: '150 Qs (Paper-I)',
+          marks: '450 Marks (Paper-I)',
+          negative: '+3 correct, -1 wrong answer.',
+          schedule: 'Separate days — Tier-1 to Tier-2 gap typically ~2–3 months.',
+          sections: [
+            ['English Language & Comprehension', '45'],
+            ['Mathematical Abilities', '30'],
+            ['Reasoning & General Intelligence', '30'],
+            ['General Awareness', '25', GA_SUB_DIVISIONS],
+            ['Computer Knowledge (Qualifying)', '20']
+          ]
+        }
+      },
+      ssc_chsl: {
+        duration: '60 mins',
+        questions: '100 Qs (Tier-1)',
+        marks: '200 Marks',
+        negative: '+2 correct, -0.50 wrong answer.',
+        schedule: 'Separate days — Tier-1 to Tier-2 gap typically ~2–3 months.',
+        sections: [
+          ['English Language', '25'],
+          ['General Intelligence', '25'],
+          ['Quantitative Aptitude', '25'],
+          ['General Awareness', '25', GA_SUB_DIVISIONS]
+        ],
+        tier2: {
+          label: 'Tier-2',
+          duration: '135 mins (Paper-I)',
+          questions: '135 Qs (Paper-I)',
+          marks: '405 Marks (Paper-I)',
+          negative: '+3 correct, -1 wrong answer.',
+          schedule: 'Separate days — Tier-1 to Tier-2 gap typically ~2–3 months.',
+          sections: [
+            ['English Language & Comprehension', '40'],
+            ['Mathematical Abilities', '30'],
+            ['Reasoning & General Intelligence', '30'],
+            ['General Awareness', '20', GA_GD_20],
+            ['Computer Knowledge (Qualifying)', '15']
+          ]
+        }
+      },
+      uppsc_pcs: {
+        duration: '120 mins each (Paper 1 & 2)',
+        questions: 'Paper 1: 150 Qs | CSAT: 100 Qs',
+        marks: '200 Marks each paper',
+        negative: 'Paper 1: +1.33 correct, -0.44 wrong | CSAT: +2 correct, -0.66 wrong (Qualifying 33%).',
+        schedule: 'Prelims: Same day — Paper 1 (9:30–11:30 AM), Paper 2 (2:30–4:30 PM), 3 hr gap. Prelims to Mains: ~2–4 months gap after result.',
+        sections: [
+          ['GS Paper 1 (Prelims)', '150', GA_PCS_150],
+          ['CSAT Paper 2 (Qualifying 33%)', '100']
+        ],
+        tier2: {
+          label: 'Mains',
+          duration: '180 mins per paper',
+          questions: '8 Descriptive Papers',
+          marks: '1500 Marks total',
+          negative: 'Descriptive written exam (no negative marking).',
+          schedule: 'Prelims to Mains: ~2–4 months gap after result.',
+          sections: [
+            ['GS Papers I–IV (History, Geo, Polity, Economy, Ethics)', '800 Marks'],
+            ['GS Papers V–VI (UP Special)', '400 Marks'],
+            ['General Hindi', '150 Marks'],
+            ['Essay', '150 Marks']
+          ]
+        }
+      },
+      up_ro_aro: {
+        duration: '180 mins (GS 120m + Hindi 60m)',
+        questions: '200 Qs',
+        marks: '200 Marks',
+        negative: '+1 correct, -1/3 wrong answer.',
+        schedule: 'Prelims: Same day — Paper 1 & Hindi Paper 2 in two shifts. Prelims to Mains: ~2–4 months.',
+        sections: [
+          ['General Studies (Prelims)', '140', GA_RO_140],
+          ['General Hindi (Prelims)', '60']
+        ],
+        tier2: {
+          label: 'Mains',
+          duration: '120m GS + 180m Hindi + 180m Essay',
+          questions: 'GS Obj + Hindi Conv/Obj + Essay',
+          marks: '400 Marks total',
+          negative: 'Objective sections: +1 correct, -1/3 wrong; descriptive sections: no negative marking.',
+          schedule: 'Prelims to Mains: ~2–4 months.',
+          sections: [
+            ['General Hindi & Drafting (Conv 100 + Obj 60)', '160 Marks'],
+            ['General Studies (Objective)', '120 Marks', GA_RO_120],
+            ['Hindi Essay (3 Essays)', '120 Marks']
+          ]
+        }
+      },
+      ssc_mts: {
+        duration: '90 mins (Session I 45m + Session II 45m)',
+        questions: '90 Qs',
+        marks: '270 Marks',
+        negative: 'Session I: +3 correct, 0 wrong | Session II: +3 correct, -1 wrong.',
+        sections: [
+          ['General Awareness', '25', GA_SUB_DIVISIONS],
+          ['English Language', '25'],
+          ['Numerical & Mathematical Ability', '20'],
+          ['Reasoning Ability', '20']
+        ]
+      },
+      cuet_sci: {
+        duration: '60 mins per subject test',
+        questions: '50 Qs per subject',
+        marks: '250 Marks per subject',
+        negative: '+5 correct, -1 wrong answer.',
+        sections: [
+          ['Domain Subjects (Physics / Chemistry / Biology / Maths)', '50 each'],
+          ['English Language', '50'],
+          ['General Aptitude Test', '50']
+        ]
+      },
+      cuet_com: {
+        duration: '60 mins per subject test',
+        questions: '50 Qs per subject',
+        marks: '250 Marks per subject',
+        negative: '+5 correct, -1 wrong answer.',
+        sections: [
+          ['Accountancy', '50'],
+          ['Business Studies', '50'],
+          ['Economics', '50'],
+          ['English Language', '50'],
+          ['General Aptitude Test', '50']
+        ]
+      },
+      cuet_hum: {
+        duration: '60 mins per subject test',
+        questions: '50 Qs per subject',
+        marks: '250 Marks per subject',
+        negative: '+5 correct, -1 wrong answer.',
+        sections: [
+          ['History / Polity / Geography / Economics', '50 each'],
+          ['English Language', '50'],
+          ['General Aptitude Test', '50']
+        ]
+      },
+      nda: {
+        duration: '300 mins (Maths 150m + GAT 150m)',
+        questions: '270 Qs',
+        marks: '900 Marks',
+        negative: 'Maths: +2.5 correct, -0.83 wrong | GAT: +4 correct, -1.33 wrong.',
+        schedule: 'Same day — Maths (10:00 AM–12:30 PM), GAT (2:00–4:30 PM), 1.5 hr gap. Written to SSB: ~2–4 months.',
+        sections: [
+          ['Mathematics', '120'],
+          ['General Ability Test', '150', [['English', '50 Qs'], ['GK & General Science', '100 Qs']]]
+        ]
+      },
+      cat: {
+        duration: '120 mins (40 mins per section)',
+        questions: '66–68 Qs',
+        marks: '198–204 Marks',
+        negative: '+3 correct, -1 wrong (MCQs only; 0 negative for TITA).',
+        sections: [
+          ['VARC (Verbal Ability & Reading Comprehension)', '24'],
+          ['DILR (Data Interpretation & Logical Reasoning)', '20–22'],
+          ['QA (Quantitative Aptitude)', '22']
+        ]
+      }
+    };
+
+    let state = null;
+    let historyPast = [];
+    let historyFuture = [];
+    let editMode = false;
+    let langFilter = 'all';
+    let editingExamId = null;
+    let editingColId = null;
+    let editingSubjectId = null;
+    let editingChapterId = null;
+    let editNameMode = null;
+    let activeInfoExam = null;
+    let activeInfoTier = 'tier1';
+    let toastTimer = null;
+    let demoInterval = null;
+    let sheetDataUrl = '';
+    let confirmCallback = null;
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function on(id, ev, fn) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(ev, fn);
+    }
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function makeSubjects(arr) {
+      return arr.map(([name, chapters], idx) => ({
+        id: 'sub_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        chapters: chapters.map((c, ci) => ({
+          id: 'ch_' + idx + '_' + ci + '_' + Math.random().toString(36).slice(2, 6),
+          name: c
+        }))
+      }));
+    }
+
+    function showConfirm(message, onYes) {
+      const msgEl = document.getElementById('confirmMessage');
+      if (msgEl) msgEl.textContent = message;
+      confirmCallback = onYes;
+      openModal('confirmModal');
+    }
+
+    function buildDefaultExams() {
+      const NEET_PHY_EN = [
+        'Current Electricity', 'Ray Optics and Optical Instruments',
+        'Semiconductor Electronics: Materials, Devices and Simple Circuits',
+        'Moving Charges and Magnetism', 'Electric Charges and Fields',
+        'Electrostatic Potential and Capacitance', 'Atoms', 'Nuclei',
+        'Dual Nature of Radiation and Matter', 'Thermodynamics', 'Kinetic Theory',
+        'Rotational Motion', 'Work, Energy and Power', 'Laws of Motion',
+        'Motion in a Straight Line', 'Motion in a Plane', 'Gravitation',
+        'Oscillations', 'Waves', 'Electromagnetic Induction',
+        'Alternating Current', 'Electromagnetic Waves', 'Wave Optics',
+        'Magnetism and Matter', 'Mechanical Properties of Fluids',
+        'Mechanical Properties of Solids', 'Thermal Properties of Matter',
+        'Units and Measurements'
+      ];
+      const NEET_PHY_HI = [
+        'विद्युत धारा', 'किरण प्रकाशिकी एवं प्रकाशिक यंत्र',
+        'अर्धचालक इलेक्ट्रॉनिकी: पदार्थ, युक्तियाँ तथा सरल परिपथ',
+        'गतिमान आवेश और चुंबकत्व', 'वैद्युत आवेश तथा क्षेत्र',
+        'स्थिर वैद्युत विभव तथा धारिता', 'परमाणु', 'नाभिक',
+        'विकिरण तथा द्रव्य की द्वैत प्रकृति', 'ऊष्मागतिकी', 'अणुगति सिद्धांत',
+        'घूर्णी गति', 'कार्य, ऊर्जा एवं शक्ति', 'गति के नियम',
+        'सरल रेखा में गति', 'समतल में गति', 'गुरुत्वाकर्षण',
+        'दोलन', 'तरंगें', 'वैद्युत चुंबकीय प्रेरण',
+        'प्रत्यावर्ती धारा', 'वैद्युत चुंबकीय तरंगें', 'तरंग प्रकाशिकी',
+        'चुंबकत्व एवं द्रव्य', 'तरलों के यांत्रिक गुण',
+        'ठोसों के यांत्रिक गुण', 'द्रव्य के तापीय गुण',
+        'मात्रक एवं मापन'
+      ];
+
+      const NEET_CHEM_EN = [
+        'Some Basic Concepts of Chemistry', 'Structure of Atom', 'Classification of Elements and Periodicity in Properties',
+        'Chemical Bonding and Molecular Structure', 'Chemical Thermodynamics', 'Equilibrium', 'Redox Reactions',
+        'Solutions', 'Electrochemistry', 'Chemical Kinetics', 'd and f Block Elements',
+        'Coordination Compounds', 'Purification and Characterisation of Organic Compounds',
+        'Some Basic Principles of Organic Chemistry', 'Hydrocarbons', 'Haloalkanes and Haloarenes',
+        'Alcohols, Phenols and Ethers', 'Aldehydes, Ketones and Carboxylic Acids',
+        'Amines', 'Biomolecules', 'Principles Related to Practical Chemistry'
+      ];
+      const NEET_CHEM_HI = [
+        'रसायन विज्ञान की कुछ मूल अवधारणाएँ', 'परमाणु की संरचना', 'तत्वों का वर्गीकरण एवं गुणधर्मों में आवर्तिता',
+        'रासायनिक आबंधन तथा आण्विक संरचना', 'रासायनिक ऊष्मागतिकी', 'साम्यावस्था', 'रेडॉक्स अभिक्रियाएँ',
+        'विलयन', 'विद्युत रसायन', 'रासायनिक बलगतिकी', 'd एवं f ब्लॉक के तत्व',
+        'उपसहसंयोजन यौगिक', 'कार्बनिक यौगिकों का शुद्धिकरण एवं अभिलक्षण',
+        'कार्बनिक रसायन: कुछ आधारभूत सिद्धांत तथा तकनीकें', 'हाइड्रोकार्बन', 'हैलोऐल्केन तथा हैलोऐरीन',
+        'ऐल्कोहॉल, फ़ीनॉल एवं ईथर', 'ऐल्डिहाइड, कीटोन एवं कार्बोक्सिलिक अम्ल',
+        'ऐमीन', 'जैव अणु', 'प्रायोगिक रसायन से संबंधित सिद्धांत'
+      ];
+
+      const NEET_BIO_EN = [
+        'The Living World', 'Biological Classification', 'Plant Kingdom', 'Animal Kingdom',
+        'Morphology of Flowering Plants', 'Anatomy of Flowering Plants', 'Structural Organisation in Animals',
+        'Cell: The Unit of Life', 'Biomolecules', 'Cell Cycle and Cell Division',
+        'Photosynthesis in Higher Plants', 'Respiration in Plants', 'Plant Growth and Development',
+        'Breathing and Exchange of Gases', 'Body Fluids and Circulation', 'Excretory Products and their Elimination',
+        'Locomotion and Movement', 'Neural Control and Coordination', 'Chemical Coordination and Integration',
+        'Sexual Reproduction in Flowering Plants', 'Human Reproduction', 'Reproductive Health',
+        'Principles of Inheritance and Variation', 'Molecular Basis of Inheritance', 'Evolution',
+        'Human Health and Diseases', 'Microbes in Human Welfare',
+        'Biotechnology: Principles and Processes', 'Biotechnology and its Applications',
+        'Organisms and Populations', 'Ecosystem', 'Biodiversity and Conservation'
+      ];
+      const NEET_BIO_HI = [
+        'जीव जगत', 'जीव जगत का वर्गीकरण', 'वनस्पति जगत', 'प्राणी जगत',
+        'पुष्पी पादपों की आकारिकी', 'पुष्पी पादपों का शरीर', 'प्राणियों में संरचनात्मक संगठन',
+        'कोशिका: जीवन की इकाई', 'जैव अणु', 'कोशिका चक्र और कोशिका विभाजन',
+        'उच्च पादपों में प्रकाश संश्लेषण', 'पादपों में श्वसन', 'पादप वृद्धि एवं परिवर्धन',
+        'श्वसन और गैसों का विनिमय', 'शरीर द्रव तथा परिसंचरण', 'उत्सर्जी उत्पाद एवं उनका निष्कासन',
+        'गमन एवं संचलन', 'तंत्रिकीय नियंत्रण एवं समन्वय', 'रासायनिक समन्वय तथा एकीकरण',
+        'पुष्पी पादपों में लैंगिक जनन', 'मानव जनन', 'जनन स्वास्थ्य',
+        'वंशागति तथा विविधता के सिद्धांत', 'वंशागति का आण्विक आधार', 'विकास',
+        'मानव स्वास्थ्य तथा रोग', 'मानव कल्याण में सूक्ष्मजीव',
+        'जैव प्रौद्योगिकी: सिद्धांत एवं प्रक्रम', 'जैव प्रौद्योगिकी एवं उसके उपयोग',
+        'जीव और समष्टियाँ', 'पारितंत्र', 'जैव विविधता एवं संरक्षण'
+      ];
+
+      const JEE_PHY_EN = NEET_PHY_EN.slice();
+      const JEE_PHY_HI = NEET_PHY_HI.slice();
+      const JEE_CHEM_EN = NEET_CHEM_EN.slice(0, 20);
+      const JEE_CHEM_HI = NEET_CHEM_HI.slice(0, 20);
+      const JEE_MATH_EN = [
+        'Sets, Relations and Functions', 'Complex Numbers and Quadratic Equations', 'Matrices and Determinants',
+        'Permutations and Combinations', 'Binomial Theorem', 'Sequence and Series',
+        'Limits, Continuity and Differentiability', 'Integral Calculus', 'Differential Equations',
+        'Coordinate Geometry', 'Three Dimensional Geometry', 'Vector Algebra',
+        'Statistics and Probability', 'Trigonometry'
+      ];
+      const JEE_MATH_HI = [
+        'समुच्चय, संबंध एवं फलन', 'सम्मिश्र संख्याएँ एवं द्विघात समीकरण', 'आव्यूह एवं सारणिक',
+        'क्रमचय एवं संचय', 'द्विपद प्रमेय', 'अनुक्रम एवं श्रेणी',
+        'सीमा, सांतत्य तथा अवकलनीयता', 'समाकलन गणित', 'अवकल समीकरण',
+        'निर्देशांक ज्यामिति', 'त्रिविमीय ज्यामिति', 'सदिश बीजगणित',
+        'सांख्यिकी एवं प्रायिकता', 'त्रिकोणमिति'
+      ];
+
+      const ACC_EN = [
+        'Accounting for Partnership: Basic Concepts', 'Reconstitution of a Partnership Firm: Admission',
+        'Reconstitution of a Partnership Firm: Retirement & Death', 'Dissolution of a Partnership Firm',
+        'Accounting for Share Capital', 'Issue and Redemption of Debentures',
+        'Financial Statements of a Company', 'Analysis of Financial Statements',
+        'Accounting Ratios', 'Cash Flow Statement'
+      ];
+      const ACC_HI = [
+        'साझेदारी लेखांकन: मूल अवधारणाएँ', 'साझेदारी फर्म का पुनर्गठन: प्रवेश',
+        'साझेदारी फर्म का पुनर्गठन: सेवानिवृत्ति एवं मृत्यु', 'साझेदारी फर्म का विघटन',
+        'अंश पूँजी के लिए लेखांकन', 'ऋणपत्रों का निर्गमन एवं मोचन',
+        'कंपनी के वित्तीय विवरण', 'वित्तीय विवरणों का विश्लेषण',
+        'लेखांकन अनुपात', 'रोकड़ प्रवाह विवरण'
+      ];
+
+      const BST_EN = [
+        'Nature and Significance of Management', 'Principles of Management', 'Business Environment',
+        'Planning', 'Organising', 'Staffing', 'Directing', 'Controlling',
+        'Financial Management', 'Financial Markets', 'Marketing', 'Consumer Protection'
+      ];
+      const BST_HI = [
+        'प्रबंधन की प्रकृति एवं महत्व', 'प्रबंधन के सिद्धांत', 'व्यावसायिक पर्यावरण',
+        'नियोजन', 'संगठन', 'नियुक्तीकरण', 'निर्देशन', 'नियंत्रण',
+        'वित्तीय प्रबंधन', 'वित्तीय बाजार', 'विपणन', 'उपभोक्ता संरक्षण'
+      ];
+
+      const ECO_EN = [
+        'Introduction to Microeconomics', 'Theory of Consumer Behaviour', 'Production and Costs',
+        'Theory of the Firm under Perfect Competition', 'Market Equilibrium',
+        'Introduction to Macroeconomics', 'National Income Accounting', 'Money and Banking',
+        'Determination of Income and Employment', 'Government Budget and the Economy',
+        'Open Economy Macroeconomics', 'Indian Economic Development (1950–1990)',
+        'Liberalisation, Privatisation and Globalisation', 'Poverty', 'Human Capital Formation',
+        'Rural Development', 'Employment', 'Infrastructure',
+        'Environment and Sustainable Development', 'Comparative Development Experiences'
+      ];
+      const ECO_HI = [
+        'व्यष्टि अर्थशास्त्र का परिचय', 'उपभोक्ता व्यवहार का सिद्धांत', 'उत्पादन तथा लागत',
+        'पूर्ण प्रतिस्पर्धा में फर्म का सिद्धांत', 'बाज़ार संतुलन',
+        'समष्टि अर्थशास्त्र का परिचय', 'राष्ट्रीय आय का लेखांकन', 'मुद्रा और बैंकिंग',
+        'आय और रोज़गार का निर्धारण', 'सरकारी बजट एवं अर्थव्यवस्था',
+        'खुली अर्थव्यवस्था समष्टि अर्थशास्त्र', 'भारतीय अर्थव्यवस्था (1950–1990)',
+        'उदारीकरण, निजीकरण और वैश्वीकरण', 'निर्धनता', 'मानव पूँजी निर्माण',
+        'ग्रामीण विकास', 'रोज़गार', 'अवसंरचना',
+        'पर्यावरण एवं धारणीय विकास', 'तुलनात्मक विकासात्मक अनुभव'
+      ];
+
+      const HIST_EN = [
+        'Indian National Movement', 'Revolt of 1857', 'Mughal Empire', 'Delhi Sultanate',
+        'Mauryan Empire', 'Gupta Empire', 'Indus Valley Civilization', 'Vedic Age',
+        'Buddhism', 'Jainism'
+      ];
+      const HIST_HI = [
+        'भारतीय राष्ट्रीय आंदोलन', '1857 की क्रांति', 'मुगल साम्राज्य', 'दिल्ली सल्तनत',
+        'मौर्य साम्राज्य', 'गुप्त साम्राज्य', 'सिंधु घाटी सभ्यता', 'वैदिक काल',
+        'बौद्ध धर्म', 'जैन धर्म'
+      ];
+
+      const GEO_EN = [
+        'Rivers of India', 'Mountains & Passes', 'Monsoon & Climate',
+        'Soils & Vegetation', 'National Parks & Wildlife', 'Solar System & Earth'
+      ];
+      const GEO_HI = [
+        'भारत की नदियाँ', 'पर्वत एवं दर्रे', 'मानसून एवं जलवायु',
+        'मृदा एवं वनस्पति', 'राष्ट्रीय उद्यान एवं वन्यजीव', 'सौर मंडल एवं पृथ्वी'
+      ];
+
+      const POL_EN = [
+        'Fundamental Rights', 'President & Parliament', 'Constitutional Amendments',
+        'Supreme Court & High Courts', 'Constitutional Development', 'Fundamental Duties', 'Panchayati Raj'
+      ];
+      const POL_HI = [
+        'मौलिक अधिकार', 'राष्ट्रपति एवं संसद', 'संविधान संशोधन',
+        'सर्वोच्च एवं उच्च न्यायालय', 'संवैधानिक विकास', 'मौलिक कर्तव्य', 'पंचायती राज'
+      ];
+
+      const ECO_GEN_EN = [
+        'National Income & GDP', 'RBI & Monetary Policy', 'Banking & Inflation',
+        'Budget & Taxation', 'Five Year Plans', 'Poverty & Unemployment'
+      ];
+      const ECO_GEN_HI = [
+        'राष्ट्रीय आय एवं जीडीपी', 'आरबीआई एवं मौद्रिक नीति', 'बैंकिंग एवं मुद्रास्फीति',
+        'बजट एवं कराधान', 'पंचवर्षीय योजनाएँ', 'गरीबी एवं बेरोजगारी'
+      ];
+
+      const MATH_EN = [
+        'Percentage', 'Ratio & Proportion', 'Profit & Loss', 'Time & Work', 'Time, Speed & Distance',
+        'Number System', 'Algebra', 'Triangles', 'Trigonometry', 'Data Interpretation',
+        'Simple Interest', 'Compound Interest', 'Average', 'Discount', 'Mixture & Alligation',
+        'Circles & Polygons', 'Mensuration 2D', 'Mensuration 3D', 'HCF & LCM', 'Simplification',
+        'Pipes & Cisterns', 'Boats & Streams', 'Heights & Distances'
+      ];
+      const MATH_HI = [
+        'प्रतिशत', 'अनुपात एवं समानुपात', 'लाभ एवं हानि', 'समय एवं कार्य', 'चाल, समय एवं दूरी',
+        'संख्या पद्धति', 'बीजगणित', 'त्रिभुज', 'त्रिकोणमिति', 'डेटा व्याख्या',
+        'साधारण ब्याज', 'चक्रवृद्धि ब्याज', 'औसत', 'बट्टा', 'मिश्रण',
+        'वृत्त एवं बहुभुज', 'क्षेत्रमिति 2D', 'क्षेत्रमिति 3D', 'ल.स. एवं म.स.', 'सरलीकरण',
+        'नल एवं टंकी', 'नाव एवं धारा', 'ऊँचाई एवं दूरी'
+      ];
+
+      const REAS_EN = [
+        'Analogy', 'Coding-Decoding', 'Number Series', 'Syllogism', 'Blood Relations',
+        'Direction Sense', 'Letter Series', 'Classification', 'Venn Diagrams',
+        'Missing Numbers', 'Mirror & Water Image', 'Paper Folding & Cutting'
+      ];
+      const REAS_HI = [
+        'सादृश्यता', 'कोडिंग-डिकोडिंग', 'संख्या श्रृंखला', 'न्याय निगमन', 'रक्त संबंध',
+        'दिशा ज्ञान', 'अक्षर श्रृंखला', 'वर्गीकरण', 'वेन आरेख',
+        'लुप्त संख्या', 'दर्पण एवं जल प्रतिबिंब', 'कागज मोड़ना एवं काटना'
+      ];
+
+      const ENG_EN = [
+        'Grammar Rules', 'Error Spotting', 'Sentence Improvement', 'Fill in the Blanks',
+        'Synonyms', 'Antonyms', 'Idioms & Phrases', 'One Word Substitution',
+        'Active & Passive Voice', 'Direct & Indirect Speech', 'Cloze Test', 'Reading Comprehension'
+      ];
+      const ENG_HI = [
+        'व्याकरण नियम', 'त्रुटि पहचान', 'वाक्य सुधार', 'रिक्त स्थान',
+        'पर्यायवाची', 'विलोम', 'मुहावरे एवं वाक्यांश', 'अनेक शब्दों के लिए एक शब्द',
+        'सक्रिय एवं निष्क्रिय वाच्य', 'प्रत्यक्ष एवं अप्रत्यक्ष कथन', 'क्लोज टेस्ट', 'अपठित गद्यांश'
+      ];
+
+      const UP_GK_EN = ['UP History', 'UP Geography', 'UP Rivers & Dams', 'UP Culture & Festivals', 'UP Census & Budget'];
+      const UP_GK_HI = ['यूपी इतिहास', 'यूपी भूगोल', 'यूपी नदियाँ एवं बाँध', 'यूपी संस्कृति एवं मेले', 'यूपी जनगणना एवं बजट'];
+
+      const GEN_PHY_EN = [
+        'Light: Reflection & Refraction', 'Electricity & Circuits', 'Units & Measurements',
+        'Force & Laws of Motion', 'Work, Energy & Power', 'Sound & Waves',
+        'Heat & Temperature', 'Motion & Speed', 'Gravitation', 'Pressure & Floatation',
+        'Human Eye & Optical Instruments', 'Magnetism', 'Sources of Energy',
+        'Modern Physics & Radioactivity'
+      ];
+      const GEN_PHY_HI = [
+        'प्रकाश: परावर्तन एवं अपवर्तन', 'विद्युत एवं परिपथ', 'मात्रक एवं मापन',
+        'बल एवं गति के नियम', 'कार्य, ऊर्जा एवं शक्ति', 'ध्वनि एवं तरंगें',
+        'ऊष्मा एवं तापमान', 'गति एवं चाल', 'गुरुत्वाकर्षण', 'दाब एवं उत्प्लावन',
+        'मानव नेत्र एवं प्रकाशिक यंत्र', 'चुंबकत्व', 'ऊर्जा के स्रोत',
+        'आधुनिक भौतिकी एवं रेडियोधर्मिता'
+      ];
+
+      const GEN_CHEM_EN = [
+        'Acids, Bases & Salts', 'Metals & Non-Metals', 'Periodic Table',
+        'Chemical Reactions & Equations', 'Atomic Structure', 'Carbon & Its Compounds',
+        'Chemistry in Everyday Life', 'Matter & Its States', 'Chemical Bonding',
+        'Solutions & Mixtures', 'Fuels & Combustion', 'Polymers & Plastics'
+      ];
+      const GEN_CHEM_HI = [
+        'अम्ल, क्षार एवं लवण', 'धातु एवं अधातु', 'आवर्त सारणी',
+        'रासायनिक अभिक्रियाएँ एवं समीकरण', 'परमाणु संरचना', 'कार्बन एवं उसके यौगिक',
+        'दैनिक जीवन में रसायन', 'पदार्थ एवं उसकी अवस्थाएँ', 'रासायनिक आबंधन',
+        'विलयन एवं मिश्रण', 'ईंधन एवं दहन', 'बहुलक एवं प्लास्टिक'
+      ];
+
+      const GEN_BIO_EN = [
+        'Vitamins & Nutrition', 'Human Diseases (Bacterial/Viral/Fungal/Protozoal)',
+        'Digestive System', 'Circulatory System', 'Respiratory System', 'Excretory System',
+        'Nervous System & Sense Organs', 'Endocrine System & Hormones', 'Cell & Cell Organelles',
+        'Skeletal & Muscular System', 'Reproductive System', 'Tissues (Plant & Animal)',
+        'Classification of Organisms', 'Genetics & Heredity Basics',
+        'Plant Physiology & Photosynthesis', 'Ecology & Environment Basics'
+      ];
+      const GEN_BIO_HI = [
+        'विटामिन एवं पोषण', 'मानव रोग (जीवाणु/विषाणु/कवक/प्रोटोजोआ)',
+        'पाचन तंत्र', 'परिसंचरण तंत्र', 'श्वसन तंत्र', 'उत्सर्जन तंत्र',
+        'तंत्रिका तंत्र एवं ज्ञानेंद्रियाँ', 'अंतःस्रावी तंत्र एवं हार्मोन', 'कोशिका एवं कोशिकांग',
+        'कंकाल एवं पेशीय तंत्र', 'जनन तंत्र', 'ऊतक (पादप एवं जंतु)',
+        'जीवों का वर्गीकरण', 'आनुवंशिकी एवं वंशानुक्रम की मूल बातें',
+        'पादप शरीर क्रिया विज्ञान एवं प्रकाश संश्लेषण', 'पारिस्थितिकी एवं पर्यावरण की मूल बातें'
+      ];
+
+      const STATIC_GK_EN = [
+        'Current Affairs (National & International)', 'Sports & Awards', 'Books & Authors',
+        'Important Days & Themes', 'Summits & Conferences', 'Art & Culture / Classical Dances',
+        'Government Schemes', 'Appointments & Obituaries', 'Science & Tech Updates', 'Index & Rankings'
+      ];
+      const STATIC_GK_HI = [
+        'करंट अफेयर्स (राष्ट्रीय एवं अंतर्राष्ट्रीय)', 'खेल एवं पुरस्कार', 'पुस्तकें एवं लेखक',
+        'महत्वपूर्ण दिवस एवं थीम', 'शिखर सम्मेलन एवं सम्मेलन', 'कला एवं संस्कृति / शास्त्रीय नृत्य',
+        'सरकारी योजनाएँ', 'नियुक्तियाँ एवं निधन', 'विज्ञान एवं प्रौद्योगिकी अपडेट', 'सूचकांक एवं रैंकिंग'
+      ];
+
+      const COMP_EN = [
+        'Computer Basics & Architecture', 'Operating Systems', 'MS Word', 'MS Excel',
+        'MS PowerPoint', 'Internet & Email', 'Networking & Topology',
+        'Cyber Security & Viruses', 'Memory & Storage Devices', 'Keyboard Shortcuts & Abbreviations'
+      ];
+      const COMP_HI = [
+        'कंप्यूटर की मूल बातें एवं आर्किटेक्चर', 'ऑपरेटिंग सिस्टम', 'एमएस वर्ड', 'एमएस एक्सेल',
+        'एमएस पावरपॉइंट', 'इंटरनेट एवं ईमेल', 'नेटवर्किंग एवं टोपोलॉजी',
+        'साइबर सुरक्षा एवं वायरस', 'मेमोरी एवं स्टोरेज डिवाइस', 'कीबोर्ड शॉर्टकट एवं संक्षिप्त नाम'
+      ];
+
+      const GRAPH_TABLE_DI_EN = ['Graph Interpretation', 'Table Interpretation'];
+      const GRAPH_TABLE_DI_HI = ['ग्राफ व्याख्या', 'तालिका व्याख्या'];
+
+      const HINDI_PASSAGE_EN = ['Hindi Unseen Passages (Gadyansh Analysis)'];
+      const HINDI_PASSAGE_HI = ['हिंदी अपठित गद्यांश (गद्यांश विश्लेषण)'];
+
+      const UP_CSAT_EN = [
+        'Comprehension', 'Logical Reasoning', 'Basic Numeracy',
+        'Decision Making & Problem Solving', 'Interpersonal Skills'
+      ];
+      const UP_CSAT_HI = [
+        'बोधागम्यता (Comprehension)', 'तार्किक कौशल', 'आधारभूत संख्यात्मकता',
+        'निर्णय क्षमता एवं समस्या समाधान', 'अंतर-वैयक्तिक कौशल'
+      ];
+
+      const base = [
+        { id: 'upsssc_pet', en: 'UPSSSC PET', hi: 'यूपीएसएसएससी पीईटी',
+          sEn: [['Static GK & Current Affairs', STATIC_GK_EN], ['Graph Interpretation', ['Graph Interpretation']], ['Table Interpretation', ['Table Interpretation']], ['Hindi Unseen Passages', HINDI_PASSAGE_EN], ['History', HIST_EN], ['Geography', GEO_EN], ['Economy', ECO_GEN_EN], ['Polity', POL_EN], ['Physics', GEN_PHY_EN], ['Chemistry', GEN_CHEM_EN], ['Biology', GEN_BIO_EN], ['Elementary Arithmetic', MATH_EN.slice(0, 12)], ['General Hindi', ENG_HI.slice(0, 6)], ['General English', ENG_EN.slice(0, 6)], ['Reasoning', REAS_EN.slice(0, 8)]],
+          sHi: [['स्टैटिक जीके एवं करंट अफेयर्स', STATIC_GK_HI], ['ग्राफ व्याख्या', ['ग्राफ व्याख्या']], ['तालिका व्याख्या', ['तालिका व्याख्या']], ['हिंदी अपठित गद्यांश', HINDI_PASSAGE_HI], ['इतिहास', HIST_HI], ['भूगोल', GEO_HI], ['अर्थव्यवस्था', ECO_GEN_HI], ['राजव्यवस्था', POL_HI], ['भौतिक विज्ञान', GEN_PHY_HI], ['रसायन विज्ञान', GEN_CHEM_HI], ['जीव विज्ञान', GEN_BIO_HI], ['प्रारंभिक अंकगणित', MATH_HI.slice(0, 12)], ['सामान्य हिंदी', ENG_HI.slice(0, 6)], ['सामान्य अंग्रेजी', ENG_HI.slice(0, 6)], ['तर्कशक्ति', REAS_HI.slice(0, 8)]]
+        },
+        { id: 'up_police', en: 'UP Police Constable', hi: 'यूपी पुलिस कांस्टेबल',
+          sEn: [['Static GK & Current Affairs', STATIC_GK_EN], ['Mathematics', MATH_EN.slice(0, 16)], ['Reasoning', REAS_EN], ['Hindi', ENG_HI.slice(0, 9)], ['History', HIST_EN], ['Polity', POL_EN], ['Geography', GEO_EN], ['Economy', ECO_GEN_EN], ['UP GK', UP_GK_EN], ['Biology', GEN_BIO_EN], ['Physics', GEN_PHY_EN], ['Chemistry', GEN_CHEM_EN]],
+          sHi: [['स्टैटिक जीके एवं करंट अफेयर्स', STATIC_GK_HI], ['गणित', MATH_HI.slice(0, 16)], ['तर्कशक्ति', REAS_HI], ['हिंदी', ENG_HI.slice(0, 9)], ['इतिहास', HIST_HI], ['राजव्यवस्था', POL_HI], ['भूगोल', GEO_HI], ['अर्थव्यवस्था', ECO_GEN_HI], ['यूपी जीके', UP_GK_HI], ['जीव विज्ञान', GEN_BIO_HI], ['भौतिक विज्ञान', GEN_PHY_HI], ['रसायन विज्ञान', GEN_CHEM_HI]]
+        },
+        { id: 'ssc_gd', en: 'SSC GD Constable', hi: 'एसएससी जीडी कांस्टेबल',
+          sEn: [['Reasoning', REAS_EN], ['Mathematics', MATH_EN.slice(0, 15)], ['Hindi', ENG_HI.slice(0, 8)], ['English', ENG_EN.slice(0, 8)], ['Static GK & Current Affairs', STATIC_GK_EN], ['History', HIST_EN.slice(0, 7)], ['Geography', GEO_EN], ['Polity', POL_EN.slice(0, 5)], ['Economy', ECO_GEN_EN], ['Biology', GEN_BIO_EN], ['Physics', GEN_PHY_EN], ['Chemistry', GEN_CHEM_EN]],
+          sHi: [['तर्कशक्ति', REAS_HI], ['गणित', MATH_HI.slice(0, 15)], ['हिंदी', ENG_HI.slice(0, 8)], ['अंग्रेजी', ENG_HI.slice(0, 8)], ['स्टैटिक जीके एवं करंट अफेयर्स', STATIC_GK_HI], ['इतिहास', HIST_HI.slice(0, 7)], ['भूगोल', GEO_HI], ['राजव्यवस्था', POL_HI.slice(0, 5)], ['अर्थव्यवस्था', ECO_GEN_HI], ['जीव विज्ञान', GEN_BIO_HI], ['भौतिक विज्ञान', GEN_PHY_HI], ['रसायन विज्ञान', GEN_CHEM_HI]]
+        },
+        { id: 'rrb_ntpc', en: 'RRB NTPC', hi: 'आरआरबी एनटीपीसी',
+          sEn: [['Static GK & Current Affairs', STATIC_GK_EN], ['Mathematics', MATH_EN], ['Reasoning', REAS_EN], ['History', HIST_EN], ['Geography', GEO_EN], ['Biology', GEN_BIO_EN], ['Polity', POL_EN], ['Physics', GEN_PHY_EN], ['Chemistry', GEN_CHEM_EN], ['Economy', ECO_GEN_EN], ['Computer Knowledge', COMP_EN]],
+          sHi: [['स्टैटिक जीके एवं करंट अफेयर्स', STATIC_GK_HI], ['गणित', MATH_HI], ['तर्कशक्ति', REAS_HI], ['इतिहास', HIST_HI], ['भूगोल', GEO_HI], ['जीव विज्ञान', GEN_BIO_HI], ['राजव्यवस्था', POL_HI], ['भौतिक विज्ञान', GEN_PHY_HI], ['रसायन विज्ञान', GEN_CHEM_HI], ['अर्थव्यवस्था', ECO_GEN_HI], ['कंप्यूटर ज्ञान', COMP_HI]]
+        },
+        { id: 'rrb_group_d', en: 'RRB Group D', hi: 'आरआरबी ग्रुप डी',
+          sEn: [['Reasoning', REAS_EN], ['Mathematics', MATH_EN.slice(0, 16)], ['Biology', GEN_BIO_EN], ['Physics', GEN_PHY_EN], ['Chemistry', GEN_CHEM_EN], ['Static GK & Current Affairs', STATIC_GK_EN], ['History', HIST_EN.slice(0, 6)], ['Polity', POL_EN.slice(0, 4)], ['Geography', GEO_EN], ['Economy', ECO_GEN_EN]],
+          sHi: [['तर्कशक्ति', REAS_HI], ['गणित', MATH_HI.slice(0, 16)], ['जीव विज्ञान', GEN_BIO_HI], ['भौतिक विज्ञान', GEN_PHY_HI], ['रसायन विज्ञान', GEN_CHEM_HI], ['स्टैटिक जीके एवं करंट अफेयर्स', STATIC_GK_HI], ['इतिहास', HIST_HI.slice(0, 6)], ['राजव्यवस्था', POL_HI.slice(0, 4)], ['भूगोल', GEO_HI], ['अर्थव्यवस्था', ECO_GEN_HI]]
+        },
+        { id: 'neet_ug', en: 'NEET UG', hi: 'नीट यूजी',
+          sEn: [['Biology', NEET_BIO_EN], ['Physics', NEET_PHY_EN], ['Chemistry', NEET_CHEM_EN]],
+          sHi: [['जीव विज्ञान', NEET_BIO_HI], ['भौतिक विज्ञान', NEET_PHY_HI], ['रसायन विज्ञान', NEET_CHEM_HI]]
+        },
+        { id: 'jee_main', en: 'JEE Main', hi: 'जेईई मेन',
+          sEn: [['Physics', JEE_PHY_EN], ['Chemistry', JEE_CHEM_EN], ['Mathematics', JEE_MATH_EN]],
+          sHi: [['भौतिक विज्ञान', JEE_PHY_HI], ['रसायन विज्ञान', JEE_CHEM_HI], ['गणित', JEE_MATH_HI]]
+        },
+        { id: 'ssc_cgl', en: 'SSC CGL', hi: 'एसएससी सीजीएल',
+          sEn: [['English', ENG_EN], ['Mathematics', MATH_EN], ['Reasoning', REAS_EN], ['Static GK & Current Affairs', STATIC_GK_EN], ['History', HIST_EN], ['Geography', GEO_EN], ['Polity', POL_EN], ['Economy', ECO_GEN_EN], ['Biology', GEN_BIO_EN], ['Physics', GEN_PHY_EN], ['Chemistry', GEN_CHEM_EN], ['Computer Knowledge', COMP_EN]],
+          sHi: [['अंग्रेजी', ENG_HI], ['गणित', MATH_HI], ['तर्कशक्ति', REAS_HI], ['स्टैटिक जीके एवं करंट अफेयर्स', STATIC_GK_HI], ['इतिहास', HIST_HI], ['भूगोल', GEO_HI], ['राजव्यवस्था', POL_HI], ['अर्थव्यवस्था', ECO_GEN_HI], ['जीव विज्ञान', GEN_BIO_HI], ['भौतिक विज्ञान', GEN_PHY_HI], ['रसायन विज्ञान', GEN_CHEM_HI], ['कंप्यूटर ज्ञान', COMP_HI]]
+        },
+        { id: 'ssc_chsl', en: 'SSC CHSL', hi: 'एसएससी सीएचएसएल',
+          sEn: [['English', ENG_EN], ['Mathematics', MATH_EN], ['Reasoning', REAS_EN], ['Static GK & Current Affairs', STATIC_GK_EN], ['History', HIST_EN], ['Geography', GEO_EN], ['Polity', POL_EN], ['Economy', ECO_GEN_EN], ['Biology', GEN_BIO_EN], ['Physics', GEN_PHY_EN], ['Chemistry', GEN_CHEM_EN], ['Computer Knowledge', COMP_EN]],
+          sHi: [['अंग्रेजी', ENG_HI], ['गणित', MATH_HI], ['तर्कशक्ति', REAS_HI], ['स्टैटिक जीके एवं करंट अफेयर्स', STATIC_GK_HI], ['इतिहास', HIST_HI], ['भूगोल', GEO_HI], ['राजव्यवस्था', POL_HI], ['अर्थव्यवस्था', ECO_GEN_HI], ['जीव विज्ञान', GEN_BIO_HI], ['भौतिक विज्ञान', GEN_PHY_HI], ['रसायन विज्ञान', GEN_CHEM_HI], ['कंप्यूटर ज्ञान', COMP_HI]]
+        },
+        { id: 'uppsc_pcs', en: 'UPPSC PCS', hi: 'यूपीपीएससी पीसीएस',
+          sEn: [['Static GK & Current Affairs', STATIC_GK_EN], ['History', HIST_EN], ['Geography', GEO_EN], ['Polity', POL_EN], ['Economy', ECO_GEN_EN], ['Biology', GEN_BIO_EN], ['Physics', GEN_PHY_EN], ['Chemistry', GEN_CHEM_EN], ['UP GK', UP_GK_EN], ['Environment', ['Ecosystem', 'Biodiversity', 'Climate Change', 'Acts & Conventions']], ['CSAT', UP_CSAT_EN]],
+          sHi: [['स्टैटिक जीके एवं करंट अफेयर्स', STATIC_GK_HI], ['इतिहास', HIST_HI], ['भूगोल', GEO_HI], ['राजव्यवस्था', POL_HI], ['अर्थव्यवस्था', ECO_GEN_HI], ['जीव विज्ञान', GEN_BIO_HI], ['भौतिक विज्ञान', GEN_PHY_HI], ['रसायन विज्ञान', GEN_CHEM_HI], ['यूपी जीके', UP_GK_HI], ['पर्यावरण', ['पारिस्थितिकी तंत्र', 'जैव विविधता', 'जलवायु परिवर्तन', 'अधिनियम एवं सम्मेलन']], ['सीसैट (CSAT)', UP_CSAT_HI]]
+        },
+        { id: 'up_ro_aro', en: 'UP RO/ARO', hi: 'यूपी आरओ/एआरओ',
+          sEn: [['Hindi Vocabulary', ENG_HI.slice(0, 8)], ['Static GK & Current Affairs', STATIC_GK_EN], ['History', HIST_EN], ['Geography', GEO_EN], ['Polity', POL_EN], ['Economy', ECO_GEN_EN], ['Biology', GEN_BIO_EN], ['Physics', GEN_PHY_EN], ['Chemistry', GEN_CHEM_EN], ['UP GK', UP_GK_EN], ['Reasoning & Maths Basics', REAS_EN.slice(0, 6)]],
+          sHi: [['हिंदी शब्दावली', ENG_HI.slice(0, 8)], ['स्टैटिक जीके एवं करंट अफेयर्स', STATIC_GK_HI], ['इतिहास', HIST_HI], ['भूगोल', GEO_HI], ['राजव्यवस्था', POL_HI], ['अर्थव्यवस्था', ECO_GEN_HI], ['जीव विज्ञान', GEN_BIO_HI], ['भौतिक विज्ञान', GEN_PHY_HI], ['रसायन विज्ञान', GEN_CHEM_HI], ['यूपी जीके', UP_GK_HI], ['तर्कशक्ति एवं गणित मूल बातें', REAS_HI.slice(0, 6)]]
+        },
+        { id: 'ssc_mts', en: 'SSC MTS', hi: 'एसएससी एमटीएस',
+          sEn: [['English', ENG_EN.slice(0, 9)], ['Static GK & Current Affairs', STATIC_GK_EN], ['History', HIST_EN.slice(0, 6)], ['Geography', GEO_EN.slice(0, 4)], ['Polity', POL_EN.slice(0, 4)], ['Economy', ECO_GEN_EN], ['Biology', GEN_BIO_EN], ['Physics', GEN_PHY_EN], ['Chemistry', GEN_CHEM_EN], ['Mathematics', MATH_EN.slice(0, 14)], ['Reasoning', REAS_EN.slice(0, 9)]],
+          sHi: [['अंग्रेजी', ENG_HI.slice(0, 9)], ['स्टैटिक जीके एवं करंट अफेयर्स', STATIC_GK_HI], ['इतिहास', HIST_HI.slice(0, 6)], ['भूगोल', GEO_HI.slice(0, 4)], ['राजव्यवस्था', POL_HI.slice(0, 4)], ['अर्थव्यवस्था', ECO_GEN_HI], ['जीव विज्ञान', GEN_BIO_HI], ['भौतिक विज्ञान', GEN_PHY_HI], ['रसायन विज्ञान', GEN_CHEM_HI], ['गणित', MATH_HI.slice(0, 14)], ['तर्कशक्ति', REAS_HI.slice(0, 9)]]
+        },
+        { id: 'cuet_sci', en: 'CUET UG (Science)', hi: 'सीयूईटी यूजी (विज्ञान)',
+          sEn: [['Physics', NEET_PHY_EN], ['Chemistry', NEET_CHEM_EN], ['Biology', NEET_BIO_EN], ['Mathematics', JEE_MATH_EN], ['English', ENG_EN.slice(0, 6)], ['General Test', MATH_EN.slice(0, 8)]],
+          sHi: [['भौतिक विज्ञान', NEET_PHY_HI], ['रसायन विज्ञान', NEET_CHEM_HI], ['जीव विज्ञान', NEET_BIO_HI], ['गणित', JEE_MATH_HI], ['अंग्रेजी', ENG_HI.slice(0, 6)], ['जनरल टेस्ट', MATH_HI.slice(0, 8)]]
+        },
+        { id: 'cuet_com', en: 'CUET UG (Commerce)', hi: 'सीयूईटी यूजी (वाणिज्य)',
+          sEn: [['Accountancy', ACC_EN], ['Business Studies', BST_EN], ['Economics', ECO_EN], ['English', ENG_EN.slice(0, 6)], ['General Test', MATH_EN.slice(0, 8)]],
+          sHi: [['लेखाशास्त्र', ACC_HI], ['व्यवसाय अध्ययन', BST_HI], ['अर्थशास्त्र', ECO_HI], ['अंग्रेजी', ENG_HI.slice(0, 6)], ['जनरल टेस्ट', MATH_HI.slice(0, 8)]]
+        },
+        { id: 'cuet_hum', en: 'CUET UG (Humanities)', hi: 'सीयूईटी यूजी (मानविकी)',
+          sEn: [['History', HIST_EN], ['Polity', POL_EN], ['Geography', GEO_EN], ['Economics', ECO_EN], ['English', ENG_EN.slice(0, 6)], ['General Test', REAS_EN.slice(0, 8)]],
+          sHi: [['इतिहास', HIST_HI], ['राजव्यवस्था', POL_HI], ['भूगोल', GEO_HI], ['अर्थशास्त्र', ECO_HI], ['अंग्रेजी', ENG_HI.slice(0, 6)], ['जनरल टेस्ट', REAS_HI.slice(0, 8)]]
+        },
+        { id: 'nda', en: 'NDA (UPSC)', hi: 'एनडीए (यूपीएससी)',
+          sEn: [['Mathematics', JEE_MATH_EN], ['English', ENG_EN.slice(0, 8)], ['Physics', NEET_PHY_EN], ['Chemistry', NEET_CHEM_EN], ['Biology', GEN_BIO_EN], ['History', HIST_EN.slice(0, 7)], ['Geography', GEO_EN], ['Polity', POL_EN.slice(0, 5)], ['Economy', ECO_GEN_EN], ['Static GK & Current Affairs', STATIC_GK_EN]],
+          sHi: [['गणित', JEE_MATH_HI], ['अंग्रेजी', ENG_HI.slice(0, 8)], ['भौतिक विज्ञान', NEET_PHY_HI], ['रसायन विज्ञान', NEET_CHEM_HI], ['जीव विज्ञान', GEN_BIO_HI], ['इतिहास', HIST_HI.slice(0, 7)], ['भूगोल', GEO_HI], ['राजव्यवस्था', POL_HI.slice(0, 5)], ['अर्थव्यवस्था', ECO_GEN_HI], ['स्टैटिक जीके एवं करंट अफेयर्स', STATIC_GK_HI]]
+        },
+        { id: 'cat', en: 'CAT (IIM)', hi: 'कैट (आईआईएम)',
+          sEn: [['VARC', ['Reading Comprehension (Inference)', 'Reading Comprehension (Main Idea & Tone)', 'Para Jumbles', 'Odd Sentence Out', 'Para Summary', 'Para Completion']], ['DILR', ['Arrangements', 'Scheduling', 'Puzzles', 'Games & Tournaments', 'Venn Diagrams', 'Data Interpretation Sets']], ['Quantitative Aptitude', MATH_EN.slice(0, 16)]],
+          sHi: [['वीएआरसी (VARC)', ['अपठित गद्यांश (अनुमान)', 'अपठित गद्यांश (मुख्य विचार)', 'पैरा जंबल्स', 'विषम वाक्य पहचान', 'पैरा सारांश', 'पैरा पूर्ति']], ['डीआईएलआर (DILR)', ['बैठक व्यवस्था', 'समय सारणी', 'पहेलियाँ', 'खेल एवं टूर्नामेंट', 'वेन आरेख', 'डेटा व्याख्या सेट']], ['गणित (QA)', MATH_HI.slice(0, 16)]]
+        }
+      ];
+
+      const exams = [];
+      base.forEach(b => {
+        exams.push({ id: b.id + '_en', name: b.en, lang: 'en', subjects: makeSubjects(b.sEn) });
+        exams.push({ id: b.id + '_hi', name: b.hi, lang: 'hi', subjects: makeSubjects(b.sHi) });
+      });
+      return exams;
+    }
+
+    function createDefaultState() {
+      return {
+        exams: buildDefaultExams(),
+        activeExamId: null,
+        hasSelectedExam: false,
+        activeSubjectId: 'all',
+        columns: [
+          { id: 'completed', name: 'Completed' },
+          { id: 'pyqs', name: 'PYQs' },
+          { id: 'rev1', name: 'Revision 1' },
+          { id: 'rev2', name: 'Revision 2' }
+        ],
+        primaryColId: 'completed',
+        checks: {},
+        examDates: {},
+        quote: "Your Maximum someone's minimum",
+        demoStart: Date.now(),
+        isUnlocked: false
+      };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.exams) || parsed.exams.length === 0) {
+          return createDefaultState();
+        }
+        return Object.assign(createDefaultState(), parsed);
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function pushHistory() {
+      historyPast.push(clone(state));
+      if (historyPast.length > 25) historyPast.shift();
+      historyFuture = [];
+      updateUndoRedoButtons();
+    }
+
+    function updateUndoRedoButtons() {
+      const u = document.getElementById('undoBtn');
+      const r = document.getElementById('redoBtn');
+      if (u) u.disabled = historyPast.length === 0;
+      if (r) r.disabled = historyFuture.length === 0;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function getActiveExam() {
+      return state.exams.find(e => e.id === state.activeExamId) || state.exams[0] || null;
+    }
+
+    function getCheckKey(examId, subId, chId, colId) {
+      return `${examId}::${subId}::${chId}::${colId}`;
+    }
+
+    function isChecked(examId, subId, chId, colId) {
+      return Boolean(state.checks[getCheckKey(examId, subId, chId, colId)]);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      if (id === 'examModal' && !state.hasSelectedExam) return;
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function openExamInfoModal(exam, tierKey) {
+      const body = document.getElementById('examInfoBody');
+      if (!body || !exam) return;
+      activeInfoExam = exam;
+      activeInfoTier = tierKey || 'tier1';
+
+      const baseId = getBaseExamId(exam.id);
+      const info = EXAM_INFO[baseId];
+      const langBadge = `<span class="lang-badge">${exam.lang === 'hi' ? 'हिन्दी' : 'EN'}</span>`;
+
+      if (!info) {
+        body.innerHTML = `
+          <div style="font-size:15px;font-weight:800;margin-bottom:10px;">${escapeHtml(exam.name)}${langBadge}</div>
+          <div class="empty-state" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;">
+            Custom exam — no official pattern preset saved yet.
+          </div>`;
+        openModal('examInfoModal');
+        return;
+      }
+
+      const hasTier2 = Boolean(info.tier2);
+      const view = (hasTier2 && activeInfoTier === 'tier2') ? info.tier2 : info;
+      const tier1Label = baseId === 'rrb_ntpc' ? 'CBT-1' : (baseId === 'uppsc_pcs' || baseId === 'up_ro_aro' ? 'Prelims' : 'Tier-1');
+      const tier2Label = hasTier2 ? (info.tier2.label || 'Tier-2') : 'Tier-2';
+
+      const tierTabsHtml = hasTier2 ? `
+        <div class="tier-tabs">
+          <button class="tier-tab ${activeInfoTier === 'tier1' ? 'active' : ''}" data-tier-btn="tier1">${escapeHtml(tier1Label)}</button>
+          <button class="tier-tab ${activeInfoTier === 'tier2' ? 'active' : ''}" data-tier-btn="tier2">${escapeHtml(tier2Label)}</button>
+        </div>` : '';
+
+      const sortedSections = view.sections.slice().sort((a, b) => {
+        const na = parseInt(String(a[1]).replace(/[^\d]/g, ''), 10) || 0;
+        const nb = parseInt(String(b[1]).replace(/[^\d]/g, ''), 10) || 0;
+        return nb - na;
+      });
+
+      const listItemsHtml = sortedSections.map(([secName, qCount, subDivs]) => {
+        const subHtml = Array.isArray(subDivs) && subDivs.length > 0
+          ? `<div class="info-sub-list">${subDivs.map(([subName, subVal]) =>
+              `<div class="info-sub-row"><span class="info-sub-name">${escapeHtml(subName)}</span><span class="info-sub-val">${escapeHtml(subVal)}</span></div>`
+            ).join('')}</div>`
+          : '';
+        return `
+          <div class="info-item">
+            <div class="info-row">
+              <div class="info-col-left">${escapeHtml(secName)}</div>
+              <div class="info-col-right">${escapeHtml(qCount)}</div>
+            </div>
+            ${subHtml}
+          </div>`;
+      }).join('');
+
+      const gaSubNote = GA_EXAMS.includes(baseId)
+        ? `<div class="info-note" style="background:#eef2ff;border-color:#c7d2fe;color:#312e81;">
+            <strong>General Awareness Legend:</strong> Tabs marked <strong>GA</strong> (<em>Physics, Chemistry, Biology, History, Geography, Polity,</em> and <em>Economy</em>) are unbundled sub-subjects that make up the <strong>General Awareness / General Science</strong> section.
+          </div>`
+        : '';
+
+      body.innerHTML = `
+        <div style="font-size:15px;font-weight:800;margin-bottom:10px;">${escapeHtml(exam.name)}${langBadge}</div>
+        ${tierTabsHtml}
+        <div class="info-stat-grid">
+          <div class="info-stat-box">
+            <div class="info-stat-label">Total Duration</div>
+            <div class="info-stat-value">${escapeHtml(view.duration)}</div>
+          </div>
+          <div class="info-stat-box">
+            <div class="info-stat-label">Questions &amp; Marks</div>
+            <div class="info-stat-value">${escapeHtml(view.questions)}<br><span style="color:var(--primary);font-size:12px;">${escapeHtml(view.marks)}</span></div>
+          </div>
+        </div>
+        ${view.negative ? `<div style="font-size:12px;color:#334155;margin-bottom:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px 9px;"><strong>Marking Note:</strong> ${escapeHtml(view.negative)}</div>` : ''}
+        ${view.schedule ? `<div style="font-size:12px;color:#1e3a8a;margin-bottom:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:7px 9px;"><strong>Schedule &amp; Gap:</strong> ${escapeHtml(view.schedule)}</div>` : ''}
+        <div class="info-list">
+          <div class="info-list-header">
+            <span>Subject / Section</span>
+            <span class="info-col-right">Qs</span>
+          </div>
+          ${listItemsHtml}
+        </div>
+        ${gaSubNote}`;
+
+      body.querySelectorAll('[data-tier-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openExamInfoModal(activeInfoExam, btn.dataset.tierBtn);
+        });
+      });
+
+      openModal('examInfoModal');
+    }
+
+    function updateDemoStatus() {
+      const demoRow = document.getElementById('demoMenuRow');
+      const demoText = document.getElementById('demoTimerText');
+      const lockScreen = document.getElementById('lockScreen');
+      if (state.isUnlocked) {
+        if (demoRow) demoRow.classList.add('hidden');
+        if (lockScreen) lockScreen.classList.add('hidden');
+        return;
+      }
+      if (demoRow) demoRow.classList.remove('hidden');
+      const remaining = Math.max(0, DEMO_DURATION_MS - (Date.now() - (state.demoStart || Date.now())));
+      const hrs = Math.floor(remaining / 3600000);
+      const mins = Math.floor((remaining % 3600000) / 60000);
+      if (demoText) demoText.textContent = `Demo: ${hrs}h ${String(mins).padStart(2, '0')}m left`;
+      if (remaining <= 0 && lockScreen) lockScreen.classList.remove('hidden');
+    }
+
+    function updateExamDatePill() {
+      const pill = document.getElementById('examDatePill');
+      if (!pill) return;
+      const dStr = state.activeExamId ? state.examDates[state.activeExamId] : '';
+      if (!dStr) { pill.classList.add('hidden'); return; }
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const target = new Date(dStr + 'T00:00:00');
+      const diffDays = Math.round((target - today) / 86400000);
+      pill.classList.remove('hidden', 'expired');
+      if (diffDays > 0) pill.textContent = `${diffDays}d left`;
+      else if (diffDays === 0) pill.textContent = 'Today!';
+      else { pill.textContent = 'Passed'; pill.classList.add('expired'); }
+    }
+
+    function updateProgressUI() {
+      const exam = getActiveExam();
+      const titleEl = document.getElementById('activeExamTitle');
+      const summaryEl = document.getElementById('progressSummary');
+      const fillEl = document.getElementById('progressFill');
+      if (!exam) {
+        if (titleEl) titleEl.textContent = '—';
+        if (summaryEl) summaryEl.textContent = '0 / 0 Completed (0%)';
+        if (fillEl) fillEl.style.width = '0%';
+        return;
+      }
+      const primaryCol = state.columns.find(c => c.id === state.primaryColId) || state.columns[0];
+      let total = 0, done = 0;
+      exam.subjects.forEach(s => s.chapters.forEach(c => {
+        total++;
+        if (primaryCol && isChecked(exam.id, s.id, c.id, primaryCol.id)) done++;
+      }));
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      if (titleEl) titleEl.textContent = exam.name;
+      if (summaryEl) summaryEl.textContent = `${done} / ${total} ${primaryCol ? primaryCol.name : 'Completed'} (${pct}%)`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+    }
+
+    function renderSubjectTabs() {
+      const container = document.getElementById('subjectTabs');
+      const exam = getActiveExam();
+      if (!container) return;
+      if (!exam) { container.innerHTML = ''; return; }
+      const totalChapters = exam.subjects.reduce((sum, s) => sum + s.chapters.length, 0);
+      let html = `<button class="tab-pill ${state.activeSubjectId === 'all' ? 'active' : ''}" data-sub="all">All Subjects (${totalChapters})</button>`;
+      exam.subjects.forEach(s => {
+        const gaTag = isGaSubject(exam.id, s.name) ? '<span class="ga-pill-badge">GA</span>' : '';
+        html += `<button class="tab-pill ${state.activeSubjectId === s.id ? 'active' : ''}" data-sub="${escapeHtml(s.id)}">• ${escapeHtml(s.name)} (${s.chapters.length})${gaTag}</button>`;
+      });
+      container.innerHTML = html;
+      container.querySelectorAll('.tab-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeSubjectId = btn.dataset.sub;
+          saveState(); renderSubjectTabs(); renderTables();
+        });
+      });
+    }
+
+    function renderTables() {
+      const container = document.getElementById('tablesContainer');
+      const exam = getActiveExam();
+      if (!container) return;
+      if (!exam) {
+        container.innerHTML = '<div class="card empty-state">Select an exam to view syllabus.</div>';
+        return;
+      }
+
+      const savedScrolls = {};
+      container.querySelectorAll('.table-scroll[data-sub-id]').forEach(el => {
+        savedScrolls[el.dataset.subId] = el.scrollLeft;
+      });
+
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const status = document.getElementById('statusFilter')?.value || 'all';
+      const primaryCol = state.columns.find(c => c.id === state.primaryColId) || state.columns[0];
+      const subjectsToRender = state.activeSubjectId === 'all'
+        ? exam.subjects
+        : exam.subjects.filter(s => s.id === state.activeSubjectId);
+
+      let html = '';
+      subjectsToRender.forEach(sub => {
+        const subIndex = exam.subjects.findIndex(x => x.id === sub.id);
+        const filteredChapters = sub.chapters.filter(ch => {
+          if (query && !ch.name.toLowerCase().includes(query)) return false;
+          if (primaryCol && status !== 'all') {
+            const checked = isChecked(exam.id, sub.id, ch.id, primaryCol.id);
+            if (status === 'done' && !checked) return false;
+            if (status === 'pending' && checked) return false;
+          }
+          return true;
+        });
+        if (filteredChapters.length === 0 && (query || status !== 'all')) return;
+
+        const gaHeaderTag = isGaSubject(exam.id, sub.name) ? '<span class="ga-header-badge">Part of General Awareness</span>' : '';
+        html += `<div class="card"><div class="subject-header">`;
+        html += `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;"><span class="subject-badge">${escapeHtml(sub.name)}</span>${gaHeaderTag}</div>`;
+        if (editMode) {
+          html += `<div class="action-group">
+            <button class="mini-btn" data-sub-up="${sub.id}" ${subIndex === 0 ? 'disabled' : ''}>↑</button>
+            <button class="mini-btn" data-sub-down="${sub.id}" ${subIndex === exam.subjects.length - 1 ? 'disabled' : ''}>↓</button>
+            <button class="mini-btn" data-sub-edit="${sub.id}">✏️</button>
+            <button class="mini-btn del" data-sub-del="${sub.id}">🗑️</button>
+          </div>`;
+        }
+        html += `</div><div class="table-scroll" data-sub-id="${escapeHtml(sub.id)}"><table><thead><tr>`;
+        html += `<th class="col-sr">SR.</th><th class="col-name">CHAPTER NAME</th>`;
+        state.columns.forEach(col => {
+          const isPri = primaryCol && col.id === primaryCol.id;
+          html += `<th class="${isPri ? 'col-primary' : ''}">${escapeHtml(col.name)}</th>`;
+        });
+        if (editMode) html += `<th>EDIT</th>`;
+        html += `</tr></thead><tbody>`;
+
+        if (filteredChapters.length === 0) {
+          html += `<tr><td colspan="${state.columns.length + (editMode ? 3 : 2)}" class="empty-state">No chapters yet.</td></tr>`;
+        } else {
+          filteredChapters.forEach((ch, idx) => {
+            const realIdx = sub.chapters.findIndex(x => x.id === ch.id);
+            html += `<tr><td class="col-sr">${idx + 1}</td><td class="col-name">${escapeHtml(ch.name)}</td>`;
+            state.columns.forEach(col => {
+              const isPri = primaryCol && col.id === primaryCol.id;
+              const checked = isChecked(exam.id, sub.id, ch.id, col.id);
+              html += `<td class="${isPri ? 'col-primary' : ''}">
+                <button class="chk-btn ${checked ? 'checked' : ''}" data-sub="${escapeHtml(sub.id)}" data-ch="${escapeHtml(ch.id)}" data-col="${escapeHtml(col.id)}">${checked ? '✓' : ''}</button>
+              </td>`;
+            });
+            if (editMode) {
+              html += `<td><div class="action-group" style="justify-content:center;">
+                <button class="mini-btn" data-ch-up="${sub.id}|${ch.id}" ${realIdx === 0 ? 'disabled' : ''}>↑</button>
+                <button class="mini-btn" data-ch-down="${sub.id}|${ch.id}" ${realIdx === sub.chapters.length - 1 ? 'disabled' : ''}>↓</button>
+                <button class="mini-btn" data-ch-edit="${ch.id}">✏️</button>
+                <button class="mini-btn del" data-ch-del="${sub.id}|${ch.id}">🗑️</button>
+              </div></td>`;
+            }
+            html += `</tr>`;
+          });
+        }
+        html += `</tbody></table></div></div>`;
+      });
+
+      container.innerHTML = html || '<div class="card empty-state">No matching chapters found.</div>';
+
+      container.querySelectorAll('.table-scroll[data-sub-id]').forEach(el => {
+        const sid = el.dataset.subId;
+        if (savedScrolls[sid] !== undefined) el.scrollLeft = savedScrolls[sid];
+      });
+
+      container.querySelectorAll('.chk-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const { sub, ch, col } = btn.dataset;
+          const key = getCheckKey(exam.id, sub, ch, col);
+          pushHistory();
+          if (state.checks[key]) {
+            delete state.checks[key];
+            btn.classList.remove('checked'); btn.textContent = '';
+          } else {
+            state.checks[key] = true;
+            btn.classList.add('checked'); btn.textContent = '✓';
+          }
+          saveState(); updateProgressUI();
+        });
+      });
+
+      container.querySelectorAll('[data-sub-up]').forEach(btn => btn.addEventListener('click', () => {
+        const idx = exam.subjects.findIndex(s => s.id === btn.dataset.subUp);
+        if (idx > 0) { pushHistory(); [exam.subjects[idx - 1], exam.subjects[idx]] = [exam.subjects[idx], exam.subjects[idx - 1]]; saveState(); renderSubjectTabs(); renderTables(); }
+      }));
+      container.querySelectorAll('[data-sub-down]').forEach(btn => btn.addEventListener('click', () => {
+        const idx = exam.subjects.findIndex(s => s.id === btn.dataset.subDown);
+        if (idx >= 0 && idx < exam.subjects.length - 1) { pushHistory(); [exam.subjects[idx], exam.subjects[idx + 1]] = [exam.subjects[idx + 1], exam.subjects[idx]]; saveState(); renderSubjectTabs(); renderTables(); }
+      }));
+      container.querySelectorAll('[data-sub-edit]').forEach(btn => btn.addEventListener('click', () => {
+        const sub = exam.subjects.find(s => s.id === btn.dataset.subEdit);
+        if (!sub) return;
+        editingSubjectId = sub.id; editingChapterId = null; editNameMode = 'subject';
+        const title = document.getElementById('editNameModalTitle');
+        const label = document.getElementById('editNameLabel');
+        const inp = document.getElementById('editNameInput');
+        if (title) title.textContent = 'Edit Subject';
+        if (label) label.textContent = 'Subject Name';
+        if (inp) inp.value = sub.name;
+        openModal('editNameModal');
+        if (inp) inp.focus();
+      }));
+      container.querySelectorAll('[data-sub-del]').forEach(btn => btn.addEventListener('click', () => {
+        const sid = btn.dataset.subDel;
+        showConfirm('Delete this subject and all its chapters?', () => {
+          pushHistory();
+          exam.subjects = exam.subjects.filter(s => s.id !== sid);
+          if (state.activeSubjectId === sid) state.activeSubjectId = 'all';
+          saveState(); renderSubjectTabs(); updateProgressUI(); renderTables();
+        });
+      }));
+
+      container.querySelectorAll('[data-ch-up]').forEach(btn => btn.addEventListener('click', () => {
+        const [sid, cid] = btn.dataset.chUp.split('|');
+        const sub = exam.subjects.find(s => s.id === sid);
+        if (!sub) return;
+        const idx = sub.chapters.findIndex(c => c.id === cid);
+        if (idx > 0) { pushHistory(); [sub.chapters[idx - 1], sub.chapters[idx]] = [sub.chapters[idx], sub.chapters[idx - 1]]; saveState(); renderTables(); }
+      }));
+      container.querySelectorAll('[data-ch-down]').forEach(btn => btn.addEventListener('click', () => {
+        const [sid, cid] = btn.dataset.chDown.split('|');
+        const sub = exam.subjects.find(s => s.id === sid);
+        if (!sub) return;
+        const idx = sub.chapters.findIndex(c => c.id === cid);
+        if (idx >= 0 && idx < sub.chapters.length - 1) { pushHistory(); [sub.chapters[idx], sub.chapters[idx + 1]] = [sub.chapters[idx + 1], sub.chapters[idx]]; saveState(); renderTables(); }
+      }));
+      container.querySelectorAll('[data-ch-edit]').forEach(btn => btn.addEventListener('click', () => {
+        let found = null;
+        for (const sub of exam.subjects) {
+          const ch = sub.chapters.find(c => c.id === btn.dataset.chEdit);
+          if (ch) { found = ch; break; }
+        }
+        if (!found) return;
+        editingChapterId = found.id; editingSubjectId = null; editNameMode = 'chapter';
+        const title = document.getElementById('editNameModalTitle');
+        const label = document.getElementById('editNameLabel');
+        const inp = document.getElementById('editNameInput');
+        if (title) title.textContent = 'Edit Chapter';
+        if (label) label.textContent = 'Chapter Name';
+        if (inp) inp.value = found.name;
+        openModal('editNameModal');
+        if (inp) inp.focus();
+      }));
+      container.querySelectorAll('[data-ch-del]').forEach(btn => btn.addEventListener('click', () => {
+        const [sid, cid] = btn.dataset.chDel.split('|');
+        const sub = exam.subjects.find(s => s.id === sid);
+        if (!sub) return;
+        pushHistory(); sub.chapters = sub.chapters.filter(c => c.id !== cid);
+        saveState(); renderSubjectTabs(); updateProgressUI(); renderTables();
+      }));
+    }
+
+    function renderExamModal() {
+      const container = document.getElementById('examListContainer');
+      const closeBtn = document.getElementById('closeExamModalBtn');
+      if (closeBtn) closeBtn.style.visibility = state.hasSelectedExam ? 'visible' : 'hidden';
+      if (!container) return;
+
+      const list = langFilter === 'all' ? state.exams : state.exams.filter(e => e.lang === langFilter);
+      container.innerHTML = list.map(exam => {
+        const idx = state.exams.findIndex(e => e.id === exam.id);
+        const chCount = exam.subjects.reduce((s, x) => s + x.chapters.length, 0);
+        const isCurrent = exam.id === state.activeExamId;
+        if (editingExamId === exam.id) {
+          return `<div class="list-card">
+            <div class="inline-edit-row">
+              <input id="editExamNameInput" class="input" type="text" value="${escapeHtml(exam.name)}" />
+              <select id="editExamLangSelect" class="select" style="width:92px;">
+                <option value="en" ${exam.lang === 'en' ? 'selected' : ''}>EN</option>
+                <option value="hi" ${exam.lang === 'hi' ? 'selected' : ''}>हिन्दी</option>
+              </select>
+            </div>
+            <div class="list-card-actions" style="justify-content:flex-end;">
+              <button class="btn btn-sm" id="cancelExamEditBtn">Cancel</button>
+              <button class="btn btn-primary btn-sm" id="saveExamEditBtn">Save</button>
+            </div>
+          </div>`;
+        }
+        return `<div class="list-card">
+          <div class="list-card-top">
+            <div>
+              <div class="list-card-title">${escapeHtml(exam.name)}<span class="lang-badge">${exam.lang === 'hi' ? 'हिन्दी' : 'EN'}</span></div>
+              <div class="list-card-meta">${exam.subjects.length} Subjects • ${chCount} Chapters</div>
+            </div>
+            <div class="exam-right-col">
+              <button class="btn ${isCurrent ? '' : 'btn-primary'} btn-sm" data-select-exam="${escapeHtml(exam.id)}">${isCurrent ? 'Active' : 'Select'}</button>
+              <button class="btn btn-sm" data-info-exam="${escapeHtml(exam.id)}">ℹ️ Info</button>
+            </div>
+          </div>
+          <div class="list-card-actions">
+            <button class="mini-btn" data-exam-up="${escapeHtml(exam.id)}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button class="mini-btn" data-exam-down="${escapeHtml(exam.id)}" ${idx === state.exams.length - 1 ? 'disabled' : ''}>↓</button>
+            <button class="mini-btn" data-exam-edit="${escapeHtml(exam.id)}">✏️</button>
+            <button class="mini-btn del" data-exam-del="${escapeHtml(exam.id)}" ${state.exams.length <= 1 ? 'disabled' : ''}>🗑️</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      container.querySelectorAll('[data-select-exam]').forEach(b => b.addEventListener('click', () => {
+        state.activeExamId = b.dataset.selectExam; state.hasSelectedExam = true; state.activeSubjectId = 'all';
+        saveState(); closeModal('examModal'); renderApp();
+      }));
+      container.querySelectorAll('[data-info-exam]').forEach(b => b.addEventListener('click', () => {
+        const ex = state.exams.find(e => e.id === b.dataset.infoExam);
+        if (ex) openExamInfoModal(ex);
+      }));
+      container.querySelectorAll('[data-exam-up]').forEach(b => b.addEventListener('click', () => {
+        const i = state.exams.findIndex(e => e.id === b.dataset.examUp);
+        if (i > 0) { pushHistory(); [state.exams[i - 1], state.exams[i]] = [state.exams[i], state.exams[i - 1]]; saveState(); renderExamModal(); }
+      }));
+      container.querySelectorAll('[data-exam-down]').forEach(b => b.addEventListener('click', () => {
+        const i = state.exams.findIndex(e => e.id === b.dataset.examDown);
+        if (i >= 0 && i < state.exams.length - 1) { pushHistory(); [state.exams[i], state.exams[i + 1]] = [state.exams[i + 1], state.exams[i]]; saveState(); renderExamModal(); }
+      }));
+      container.querySelectorAll('[data-exam-edit]').forEach(b => b.addEventListener('click', () => { editingExamId = b.dataset.examEdit; renderExamModal(); }));
+      container.querySelectorAll('[data-exam-del]').forEach(b => b.addEventListener('click', () => {
+        if (state.exams.length <= 1) return;
+        const id = b.dataset.examDel;
+        showConfirm('Delete this exam?', () => {
+          pushHistory();
+          state.exams = state.exams.filter(e => e.id !== id);
+          if (state.activeExamId === id) { state.activeExamId = state.exams[0]?.id || null; state.activeSubjectId = 'all'; }
+          saveState(); renderExamModal(); renderApp();
+        });
+      }));
+      on('saveExamEditBtn', 'click', () => {
+        const name = (document.getElementById('editExamNameInput')?.value || '').trim();
+        const lang = document.getElementById('editExamLangSelect')?.value === 'hi' ? 'hi' : 'en';
+        const ex = state.exams.find(e => e.id === editingExamId);
+        if (ex && name) { pushHistory(); ex.name = name; ex.lang = lang; saveState(); }
+        editingExamId = null; renderExamModal(); renderApp();
+      });
+      on('cancelExamEditBtn', 'click', () => { editingExamId = null; renderExamModal(); });
+    }
+
+    function renderColumnsModal() {
+      const container = document.getElementById('columnsListContainer');
+      if (!container) return;
+      container.innerHTML = state.columns.map((col, idx) => {
+        const isPri = col.id === state.primaryColId;
+        if (editingColId === col.id) {
+          return `<div class="list-card"><div class="inline-edit-row">
+            <input id="editColInput" class="input" type="text" value="${escapeHtml(col.name)}" />
+            <button class="btn btn-primary btn-sm" id="saveColEditBtn">Save</button>
+            <button class="btn btn-sm" id="cancelColEditBtn">Cancel</button>
+          </div></div>`;
+        }
+        return `<div class="list-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <button class="primary-col-btn ${isPri ? 'active' : ''}" data-primary-col="${escapeHtml(col.id)}">${isPri ? 'Primary' : 'Set'}</button>
+            <span style="font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(col.name)}</span>
+          </div>
+          <div class="action-group">
+            <button class="mini-btn" data-col-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button class="mini-btn" data-col-down="${idx}" ${idx === state.columns.length - 1 ? 'disabled' : ''}>↓</button>
+            <button class="mini-btn" data-col-edit="${escapeHtml(col.id)}">✏️</button>
+            <button class="mini-btn del" data-col-del="${escapeHtml(col.id)}" ${state.columns.length <= 1 ? 'disabled' : ''}>🗑️</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      container.querySelectorAll('[data-primary-col]').forEach(b => b.addEventListener('click', () => {
+        pushHistory(); state.primaryColId = b.dataset.primaryCol; saveState(); renderColumnsModal(); updateProgressUI(); renderTables();
+      }));
+      container.querySelectorAll('[data-col-up]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.colUp);
+        if (i > 0) { pushHistory(); [state.columns[i - 1], state.columns[i]] = [state.columns[i], state.columns[i - 1]]; saveState(); renderColumnsModal(); renderTables(); }
+      }));
+      container.querySelectorAll('[data-col-down]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.colDown);
+        if (i < state.columns.length - 1) { pushHistory(); [state.columns[i], state.columns[i + 1]] = [state.columns[i + 1], state.columns[i]]; saveState(); renderColumnsModal(); renderTables(); }
+      }));
+      container.querySelectorAll('[data-col-edit]').forEach(b => b.addEventListener('click', () => { editingColId = b.dataset.colEdit; renderColumnsModal(); }));
+      container.querySelectorAll('[data-col-del]').forEach(b => b.addEventListener('click', () => {
+        if (state.columns.length <= 1) return;
+        pushHistory();
+        const cid = b.dataset.colDel;
+        state.columns = state.columns.filter(c => c.id !== cid);
+        if (state.primaryColId === cid) state.primaryColId = state.columns[0].id;
+        saveState(); renderColumnsModal(); updateProgressUI(); renderTables();
+      }));
+      on('saveColEditBtn', 'click', () => {
+        const val = (document.getElementById('editColInput')?.value || '').trim();
+        const col = state.columns.find(c => c.id === editingColId);
+        if (col && val) { pushHistory(); col.name = val; saveState(); }
+        editingColId = null; renderColumnsModal(); updateProgressUI(); renderTables();
+      });
+      on('cancelColEditBtn', 'click', () => { editingColId = null; renderColumnsModal(); });
+    }
+
+    function populateAddChaptersModal(preselectSubId) {
+      const sel = document.getElementById('addChapterSubjectSelect');
+      const ta = document.getElementById('addChaptersTextarea');
+      const exam = getActiveExam();
+      if (!sel || !exam) return;
+      sel.innerHTML = exam.subjects.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+      const targetId = preselectSubId || (state.activeSubjectId !== 'all' ? state.activeSubjectId : (exam.subjects[0]?.id || ''));
+      if (targetId) sel.value = targetId;
+      if (ta) ta.value = '';
+    }
+
+    function generatePrintedSheet() {
+      const exam = getActiveExam();
+      if (!exam) return;
+      const subjects = state.activeSubjectId === 'all' ? exam.subjects : exam.subjects.filter(s => s.id === state.activeSubjectId);
+      const totalChapters = subjects.reduce((sum, s) => sum + s.chapters.length, 0);
+      const width = 1000, rowH = 34, headerH = 95, subHeaderH = 44, colHeaderH = 30;
+      let totalH = headerH + 30;
+      subjects.forEach(s => { totalH += subHeaderH + colHeaderH + Math.max(1, s.chapters.length) * rowH + 20; });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = totalH;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, width, totalH);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 26px Arial';
+      const titleSuffix = state.activeSubjectId === 'all' ? 'SYLLABUS TRACKER' : subjects[0]?.name.toUpperCase();
+      ctx.fillText(`${exam.name} — ${titleSuffix}`, 40, 48);
+      ctx.fillStyle = '#475569'; ctx.font = 'bold 16px Arial';
+      ctx.fillText(`Completed: ______ / ${totalChapters}`, 40, 76);
+
+      let y = headerH;
+      const colCount = state.columns.length, colStartX = 560, colStep = Math.floor((width - 40 - colStartX) / Math.max(1, colCount));
+      subjects.forEach(sub => {
+        ctx.fillStyle = '#eef2ff'; ctx.fillRect(40, y, width - 80, subHeaderH - 6);
+        ctx.fillStyle = '#4f46e5'; ctx.font = 'bold 18px Arial';
+        const gaSuffix = isGaSubject(exam.id, sub.name) ? ' (Part of General Awareness)' : '';
+        ctx.fillText(`${sub.name} (${sub.chapters.length})${gaSuffix}`, 52, y + 25);
+        y += subHeaderH;
+        ctx.fillStyle = '#64748b'; ctx.font = 'bold 12px Arial';
+        ctx.fillText('SR.', 52, y + 18); ctx.fillText('CHAPTER NAME', 100, y + 18);
+        state.columns.forEach((c, ci) => ctx.fillText(c.name.toUpperCase().slice(0, 10), colStartX + ci * colStep, y + 18));
+        y += colHeaderH;
+        sub.chapters.forEach((ch, ci) => {
+          ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(40, y + rowH); ctx.lineTo(width - 40, y + rowH); ctx.stroke();
+          ctx.fillStyle = '#64748b'; ctx.font = '13px Arial'; ctx.fillText(String(ci + 1), 52, y + 22);
+          ctx.fillStyle = '#0f172a'; ctx.font = '14px Arial'; ctx.fillText(ch.name.slice(0, 48), 100, y + 22);
+          state.columns.forEach((_, cIdx) => { ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(colStartX + cIdx * colStep + 14, y + 9, 16, 16); });
+          y += rowH;
+        });
+        y += 20;
+      });
+      sheetDataUrl = canvas.toDataURL('image/png');
+      const img = document.getElementById('sheetPreviewImg');
+      if (img) img.src = sheetDataUrl;
+      openModal('sheetModal');
+    }
+
+    function renderApp() {
+      const qEl = document.getElementById('quoteDisplay');
+      if (qEl) qEl.textContent = state.quote || "Your Maximum someone's minimum";
+      const banner = document.getElementById('editModeBanner');
+      if (banner) banner.classList.toggle('hidden', !editMode);
+      updateExamDatePill(); updateDemoStatus(); renderSubjectTabs(); updateProgressUI(); renderTables(); updateUndoRedoButtons();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+
+      on('confirmCancelX', 'click', () => { confirmCallback = null; closeModal('confirmModal'); });
+      on('confirmCancelBtn', 'click', () => { confirmCallback = null; closeModal('confirmModal'); });
+      on('confirmOkBtn', 'click', () => {
+        const fn = confirmCallback;
+        confirmCallback = null;
+        closeModal('confirmModal');
+        if (fn) fn();
+      });
+
+      on('menuBtn', 'click', e => { e.stopPropagation(); document.getElementById('dropdownMenu')?.classList.toggle('hidden'); });
+      document.addEventListener('click', () => document.getElementById('dropdownMenu')?.classList.add('hidden'));
+      document.getElementById('dropdownMenu')?.addEventListener('click', e => e.stopPropagation());
+
+      on('editHubBtn', 'click', () => openModal('editHubModal'));
+      on('openColumnsBtn', 'click', () => { closeModal('editHubModal'); renderColumnsModal(); openModal('columnsModal'); });
+      on('openAddSubjectBtn', 'click', () => { closeModal('editHubModal'); const inp = document.getElementById('newSubjectNameInput'); if (inp) inp.value = ''; openModal('addSubjectModal'); });
+      on('openAddChaptersBtn', 'click', () => { closeModal('editHubModal'); populateAddChaptersModal(); openModal('addChaptersModal'); });
+      on('enterEditModeBtn', 'click', () => { closeModal('editHubModal'); editMode = true; renderApp(); showToast('Edit mode enabled'); });
+      on('doneEditModeBtn', 'click', () => { editMode = false; editingSubjectId = null; editingChapterId = null; renderApp(); });
+
+      on('saveNewSubjectBtn', 'click', () => {
+        const exam = getActiveExam();
+        const name = (document.getElementById('newSubjectNameInput')?.value || '').trim();
+        if (!exam || !name) return;
+        pushHistory();
+        const newSub = { id: 'sub_' + Date.now(), name, chapters: [] };
+        exam.subjects.push(newSub);
+        saveState(); closeModal('addSubjectModal'); renderApp(); populateAddChaptersModal(newSub.id); openModal('addChaptersModal');
+      });
+
+      on('saveChaptersBtn', 'click', () => {
+        const exam = getActiveExam();
+        const sid = document.getElementById('addChapterSubjectSelect')?.value;
+        const lines = (document.getElementById('addChaptersTextarea')?.value || '').split('\n').map(l => l.trim()).filter(Boolean);
+        const sub = exam?.subjects.find(s => s.id === sid);
+        if (!sub || lines.length === 0) return;
+        pushHistory();
+        lines.forEach((line, i) => sub.chapters.push({ id: 'ch_' + Date.now() + '_' + i, name: line }));
+        saveState();
+        const ta = document.getElementById('addChaptersTextarea');
+        if (ta) ta.value = '';
+        renderApp();
+        closeModal('addChaptersModal');
+        showToast(`Added ${lines.length} chapter(s)`);
+      });
+
+      on('saveEditNameBtn', 'click', () => {
+        const exam = getActiveExam();
+        const val = (document.getElementById('editNameInput')?.value || '').trim();
+        if (!exam || !val) { closeModal('editNameModal'); return; }
+        if (editNameMode === 'subject' && editingSubjectId) {
+          const sub = exam.subjects.find(s => s.id === editingSubjectId);
+          if (sub) { pushHistory(); sub.name = val; saveState(); }
+        } else if (editNameMode === 'chapter' && editingChapterId) {
+          for (const sub of exam.subjects) {
+            const ch = sub.chapters.find(c => c.id === editingChapterId);
+            if (ch) { pushHistory(); ch.name = val; saveState(); break; }
+          }
+        }
+        editingSubjectId = null; editingChapterId = null; editNameMode = null;
+        closeModal('editNameModal'); renderSubjectTabs(); renderTables();
+      });
+
+      on('openUnlockFromMenuBtn', 'click', () => {
+        document.getElementById('dropdownMenu')?.classList.add('hidden');
+        const err = document.getElementById('unlockError'); if (err) err.textContent = '';
+        const inp = document.getElementById('unlockPassInput'); if (inp) inp.value = '';
+        openModal('unlockModal');
+      });
+      on('submitUnlockBtn', 'click', () => {
+        const val = (document.getElementById('unlockPassInput')?.value || '').trim();
+        if (val === UNLOCK_PASS) { state.isUnlocked = true; saveState(); updateDemoStatus(); closeModal('unlockModal'); showToast('App unlocked'); }
+        else { const err = document.getElementById('unlockError'); if (err) err.textContent = 'Incorrect password'; }
+      });
+      on('submitLockUnlockBtn', 'click', () => {
+        const val = (document.getElementById('lockPassInput')?.value || '').trim();
+        if (val === UNLOCK_PASS) { state.isUnlocked = true; saveState(); updateDemoStatus(); showToast('App unlocked'); }
+        else { const err = document.getElementById('lockError'); if (err) err.textContent = 'Incorrect password'; }
+      });
+
+      on('addColBtn', 'click', () => {
+        const inp = document.getElementById('newColNameInput');
+        const name = (inp?.value || '').trim();
+        if (!name) return;
+        pushHistory(); state.columns.push({ id: 'col_' + Date.now(), name }); if (inp) inp.value = '';
+        saveState(); renderColumnsModal(); renderTables();
+      });
+
+      on('switchExamBtn', 'click', () => { document.getElementById('dropdownMenu')?.classList.add('hidden'); renderExamModal(); openModal('examModal'); });
+      document.querySelectorAll('.lang-tab').forEach(tab => tab.addEventListener('click', () => {
+        document.querySelectorAll('.lang-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active'); langFilter = tab.dataset.lang; renderExamModal();
+      }));
+      on('addExamBtn', 'click', () => {
+        const inp = document.getElementById('newExamNameInput');
+        const name = (inp?.value || '').trim();
+        const lang = document.getElementById('newExamLangSelect')?.value === 'hi' ? 'hi' : 'en';
+        if (!name) return;
+        pushHistory(); state.exams.push({ id: 'ex_' + Date.now(), name, lang, subjects: [] }); if (inp) inp.value = '';
+        saveState(); renderExamModal();
+      });
+
+      on('examDateBtn', 'click', () => {
+        document.getElementById('dropdownMenu')?.classList.add('hidden');
+        const inp = document.getElementById('examDateInput');
+        if (inp) inp.value = (state.activeExamId && state.examDates[state.activeExamId]) || '';
+        openModal('examDateModal');
+      });
+      on('saveExamDateBtn', 'click', () => {
+        if (!state.activeExamId) return;
+        const val = document.getElementById('examDateInput')?.value || '';
+        if (val) state.examDates[state.activeExamId] = val; else delete state.examDates[state.activeExamId];
+        saveState(); updateExamDatePill(); closeModal('examDateModal');
+      });
+      on('clearExamDateBtn', 'click', () => {
+        if (!state.activeExamId) return;
+        delete state.examDates[state.activeExamId]; saveState(); updateExamDatePill(); closeModal('examDateModal');
+      });
+
+      on('quoteBtn', 'click', () => {
+        document.getElementById('dropdownMenu')?.classList.add('hidden');
+        const inp = document.getElementById('quoteInput'); if (inp) inp.value = state.quote || '';
+        openModal('quoteModal');
+      });
+      on('saveQuoteBtn', 'click', () => {
+        state.quote = (document.getElementById('quoteInput')?.value || '').trim() || "Your Maximum someone's minimum";
+        saveState(); renderApp(); closeModal('quoteModal');
+      });
+
+      on('shareSheetBtn', 'click', () => { document.getElementById('dropdownMenu')?.classList.add('hidden'); generatePrintedSheet(); });
+      on('downloadSheetBtn', 'click', async () => {
+        if (!sheetDataUrl) return;
+        const btn = document.getElementById('downloadSheetBtn');
+        const originalText = btn ? btn.textContent : 'Download PNG';
+        if (btn) { btn.textContent = 'Preparing PNG...'; btn.disabled = true; }
+        const exam = getActiveExam();
+        const fileName = `${(exam?.name || 'syllabus').replace(/[^a-z0-9]+/gi, '_').toLowerCase()}_tracker.png`;
+        try {
+          const res = await fetch(sheetDataUrl);
+          const blob = await res.blob();
+          const file = new File([blob], fileName, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: fileName });
+            showToast('Sheet shared / saved');
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 3000);
+          showToast('Download started');
+        } catch (err) {
+          const win = window.open();
+          if (win) {
+            win.document.write(`<title>${escapeHtml(fileName)}</title><body style="margin:0;background:#0f172a;display:flex;justify-content:center;align-items:flex-start;"><img src="${sheetDataUrl}" style="max-width:100%;height:auto;" alt="Tracker Sheet" /></body>`);
+            win.document.close();
+          } else {
+            showToast('Long-press the preview image to save it');
+          }
+        } finally {
+          if (btn) { btn.textContent = originalText; btn.disabled = false; }
+        }
+      });
+
+      on('resetDataBtn', 'click', () => {
+        document.getElementById('dropdownMenu')?.classList.add('hidden');
+        showConfirm('Reset all exams and progress to default?', () => {
+          state = createDefaultState(); saveState(); renderApp(); renderExamModal(); openModal('examModal');
+        });
+      });
+
+      on('undoBtn', 'click', () => { if (!historyPast.length) return; historyFuture.push(clone(state)); state = historyPast.pop(); saveState(); renderApp(); });
+      on('redoBtn', 'click', () => { if (!historyFuture.length) return; historyPast.push(clone(state)); state = historyFuture.pop(); saveState(); renderApp(); });
+
+      on('searchInput', 'input', () => renderTables());
+      on('statusFilter', 'change', () => renderTables());
+    }
+
+    function initApp() {
+      try {
+        state = loadState();
+        if (!Array.isArray(state.exams) || state.exams.length === 0) {
+          state = createDefaultState();
+        }
+        bindEvents();
+        renderApp();
+        clearInterval(demoInterval);
+        demoInterval = setInterval(updateDemoStatus, 30000);
+        if (!state.hasSelectedExam || !state.activeExamId || !state.exams.some(e => e.id === state.activeExamId)) {
+          renderExamModal();
+          openModal('examModal');
+        }
+      } catch (err) {
+        const container = document.getElementById('tablesContainer');
+        if (container) {
+          container.innerHTML = `<div class="error-box"><strong>App Initialization Error:</strong><br>${escapeHtml(err && err.message ? err.message : err)}</div>`;
+        }
+      }
+    }
+
+    window.addEventListener('error', (event) => {
+      const container = document.getElementById('tablesContainer');
+      if (container && !container.innerHTML.trim()) {
+        container.innerHTML = `<div class="error-box"><strong>Script Error:</strong><br>${escapeHtml(event.message || 'Unknown error')}</div>`;
+      }
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
